@@ -67,11 +67,13 @@
         public string EstadoCobro { get; set; } = string.Empty;
         public bool PagoCicloActual { get; set; }
         public string? FechaPagoCicloActual { get; set; }
+        public string? ComprobanteUrl { get; set; } // <-- NUEVA PROPIEDAD
     }
 
-    public class RegistrarPagoRequest
+    public class RegistrarPagoFormRequest
     {
         public int IdGrupo { get; set; }
         public int IdUsuario { get; set; }
+        public IFormFile? Comprobante { get; set; }
     }
 }

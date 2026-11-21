@@ -10,17 +10,35 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- Cinta superior de aguayo -->
+    <!-- Cinta superior de identidad andina / aguayo -->
     <div class="aguayo-bar"></div>
 
     <!-- ========================================== -->
-    <!-- VISTA 1: PANTALLA DE LOGIN (JWT)           -->
+    <!-- VISTA 1: PANTALLA DE LOGIN (JWT + ANTI-BOT)-->
     <!-- ========================================== -->
     <section id="vistaLogin" class="login-wrapper">
         <div class="card login-card">
-            <span class="badge-frecuencia">Ahorro Rotativo</span>
-            <h1 class="login-title">Pasanaku Digital</h1>
-            <p class="subtitle">Inicia sesión para gestionar tus grupos y aportes</p>
+            <div class="brand-header-center">
+                <!-- Reemplaza este <svg> por <img src="logo.png" alt="Logo Pasanaku Digital" class="logo-img"> si deseas usar un PNG -->
+                <div class="logo-badge">
+                    <svg viewBox="0 0 48 48" width="42" height="42" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Pasanaku Digital">
+                        <rect width="48" height="48" rx="12" fill="url(#pasanakuGrad)"/>
+                        <path d="M24 9L37 24L24 39L11 24L24 9Z" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round"/>
+                        <circle cx="24" cy="24" r="5.5" fill="#FDE68A"/>
+                        <path d="M18 24H30" stroke="#065F46" stroke-width="2" stroke-linecap="round"/>
+                        <defs>
+                            <linearGradient id="pasanakuGrad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#065F46"/>
+                                <stop offset="0.65" stop-color="#059669"/>
+                                <stop offset="1" stop-color="#D97706"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <span class="badge-frecuencia">Ahorro Rotativo Digital</span>
+                <h1 class="login-title">Pasanaku Digital</h1>
+                <p class="subtitle">Inicia sesión para gestionar grupos, turnos y comprobantes</p>
+            </div>
 
             <div id="alertaLogin" class="alerta error oculto"></div>
 
@@ -33,11 +51,11 @@
                     <label for="loginPassword">Contraseña</label>
                     <input type="password" id="loginPassword" required placeholder="••••••" value="123456">
                 </div>
-                <button type="submit" class="btn-pagar btn-large">Ingresar al Pasanaku</button>
+                <button type="submit" id="btnSubmitLogin" class="btn-pagar btn-large">Ingresar al Pasanaku</button>
             </form>
 
             <div class="login-hint">
-                <small>Cuenta de prueba precargada: <strong>valeria@pasanaku.bo</strong> | Clave: <strong>123456</strong></small>
+                <small>Cuenta demo: <strong>valeria@pasanaku.bo</strong> | Clave: <strong>123456</strong></small>
             </div>
         </div>
     </section>
@@ -46,17 +64,32 @@
     <!-- VISTA 2: DASHBOARD PRINCIPAL               -->
     <!-- ========================================== -->
     <div id="vistaDashboard" class="oculto">
-        <!-- Barra de usuario y controles globales -->
         <nav class="top-nav">
             <div class="container nav-flex">
-                <div class="user-Chip">
-                    <span>Sesión activa: <strong id="nombreUsuarioActivo">Usuario</strong></span>
+                <div class="nav-brand">
+                    <!-- Reemplaza este <svg> por <img src="logo.png" alt="Logo" class="logo-img-sm"> si usas un PNG -->
+                    <svg viewBox="0 0 48 48" width="32" height="32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="48" height="48" rx="10" fill="url(#navGrad)"/>
+                        <path d="M24 10L36 24L24 38L12 24L24 10Z" stroke="#FFFFFF" stroke-width="2.8" stroke-linejoin="round"/>
+                        <circle cx="24" cy="24" r="5" fill="#FDE68A"/>
+                        <defs>
+                            <linearGradient id="navGrad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#059669"/>
+                                <stop offset="1" stop-color="#D97706"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <div class="brand-text">
+                        <span class="brand-name">Pasanaku Digital</span>
+                        <span class="user-session">Sesión: <strong id="nombreUsuarioActivo">Usuario</strong></span>
+                    </div>
                 </div>
+
                 <div class="nav-actions">
                     <select id="selectorGrupo" class="select-grupo" onchange="cambiarGrupoSeleccionado()"></select>
-                    <button class="btn-outline" onclick="abrirModalUsuario()">+ Nuevo Participante</button>
+                    <button class="btn-outline" onclick="abrirModalUsuario()">+ Participante</button>
                     <button class="btn-aguayo-sm" onclick="abrirModalGrupo()">+ Crear Pasanaku</button>
-                    <button class="btn-logout" onclick="cerrarSesion()">Cerrar Sesión</button>
+                    <button class="btn-logout" onclick="cerrarSesion()">Salir</button>
                 </div>
             </div>
         </nav>
@@ -118,7 +151,7 @@
             <!-- Tarjetas de Participantes -->
             <section class="miembros-section">
                 <div class="section-header">
-                    <h3>Estado de Aportes del Turno Actual</h3>
+                    <h3>Estado de Aportes y Comprobantes del Turno</h3>
                     <span id="contadorPagos" class="contador-pagos">0/0 Pagados</span>
                 </div>
 
@@ -170,7 +203,7 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- MODAL 2: CREAR NUEVO PASANAKU Y TURNOS     -->
+    <!-- MODAL 2: CREAR PASANAKU Y SORTEAR TURNOS   -->
     <!-- ========================================== -->
     <div id="modalGrupo" class="modal-backdrop oculto">
         <div class="card modal-card modal-large">
@@ -209,23 +242,91 @@
                         <label>1. Selecciona participantes para agregar al grupo:</label>
                         <div class="add-member-bar">
                             <select id="selectUsuarioDisponible"></select>
-                            <button type="button" class="btn-outline" onclick="agregarParticipanteATurno()">+ Asignar Turno</button>
+                            <button type="button" class="btn-outline" onclick="agregarParticipanteATurno()">+ Agregar</button>
                         </div>
                     </div>
 
-                    <div style="margin-top: 1rem;">
+                    <div class="turnos-header-row">
                         <label>2. Orden de Turnos de Cobro (Turno #1, #2, #3...):</label>
-                        <ul id="listaTurnosAsignados" class="turnos-list"></ul>
+                        <button type="button" id="btnSortearTurnos" class="btn-sorteo" onclick="sortearTurnosAleatoriamente()" disabled>
+                            🎲 Sortear Turnos Aleatoriamente
+                        </button>
                     </div>
+
+                    <p id="estadoSorteo" class="sorteo-status oculto"></p>
+                    <ul id="listaTurnosAsignados" class="turnos-list"></ul>
                 </div>
 
                 <div class="modal-footer">
                     <button type="button" class="btn-cancel" onclick="cerrarModales()">Cancelar</button>
-                    <button type="submit" class="btn-aguayo">Crear Pasanaku Oficial</button>
+                    <button type="submit" id="btnGuardarGrupo" class="btn-aguayo">Crear Pasanaku Oficial</button>
                 </div>
             </form>
         </div>
     </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 3: REGISTRAR PAGO CON COMPROBANTE    -->
+    <!-- ========================================== -->
+    <div id="modalPago" class="modal-backdrop oculto">
+        <div class="card modal-card">
+            <div class="modal-header">
+                <h3>Registrar Pago y Comprobante</h3>
+                <button class="btn-close" onclick="cerrarModales()">&times;</button>
+            </div>
+            <p class="subtitle" id="pagoInfoParticipante">Participante: -- | Cuota: Bs. 0.00</p>
+
+            <form id="formRegistrarPago" onsubmit="confirmarPagoConComprobante(event)">
+                <input type="hidden" id="pagoIdUsuario">
+
+                <div class="form-group">
+                    <label for="pagoArchivoComprobante">Adjuntar Comprobante (JPG, PNG o PDF - Máx. 5 MB)</label>
+                    <input type="file" id="pagoArchivoComprobante" accept=".jpg,.jpeg,.png,.pdf" required onchange="previsualizarComprobante(event)">
+                </div>
+
+                <div id="previewComprobanteBox" class="preview-box oculto">
+                    <img id="previewImagen" class="preview-img oculto" alt="Vista previa del comprobante">
+                    <div id="previewPdfBadge" class="preview-pdf oculto">📄 Archivo PDF seleccionado listo para subir</div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-cancel" onclick="cerrarModales()">Cancelar</button>
+                    <button type="submit" id="btnConfirmarPago" class="btn-pagar">Confirmar Pago</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 4: VISUALIZADOR DE COMPROBANTE       -->
+    <!-- ========================================== -->
+    <div id="modalVerComprobante" class="modal-backdrop oculto">
+        <div class="card modal-card modal-large">
+            <div class="modal-header">
+                <h3 id="tituloVerComprobante">Comprobante de Pago</h3>
+                <button class="btn-close" onclick="cerrarModales()">&times;</button>
+            </div>
+            <div id="contenedorComprobanteVisual" class="visor-comprobante"></div>
+            <div class="modal-footer">
+                <a id="linkDescargarComprobante" href="#" target="_blank" rel="noopener noreferrer" class="btn-outline" style="text-decoration:none;">
+                    Abrir en pestaña nueva
+                </a>
+                <button type="button" class="btn-cancel" onclick="cerrarModales()">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- FOOTER CON CRÉDITOS DEL EQUIPO             -->
+    <!-- ========================================== -->
+    <footer class="site-footer">
+        <div class="container footer-content">
+            <p class="footer-brand"><strong>Pasanaku Digital</strong> — Sistema de Ahorro y Crédito Rotativo</p>
+            <p class="footer-credits">
+                Desarrollado por: <span>Sebastián Zubieta Quiroga</span> · <span>Kristofer Lara Solares</span> · <span>Fabiana Darlene Zurita Delgado</span>
+            </p>
+        </div>
+    </footer>
 
     <script src="app.js"></script>
 </body>

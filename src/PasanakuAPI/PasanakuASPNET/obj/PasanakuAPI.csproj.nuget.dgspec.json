@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\SEBASTIAN\\Desktop\\PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\PasanakuAPI.csproj": {}
+    "C:\\Users\\SEBASTIAN\\Desktop\\PR2-2026-PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\PasanakuAPI.csproj": {}
   },
   "projects": {
-    "C:\\Users\\SEBASTIAN\\Desktop\\PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\PasanakuAPI.csproj": {
+    "C:\\Users\\SEBASTIAN\\Desktop\\PR2-2026-PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\PasanakuAPI.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\SEBASTIAN\\Desktop\\PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\PasanakuAPI.csproj",
+        "projectUniqueName": "C:\\Users\\SEBASTIAN\\Desktop\\PR2-2026-PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\PasanakuAPI.csproj",
         "projectName": "PasanakuAPI",
-        "projectPath": "C:\\Users\\SEBASTIAN\\Desktop\\PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\PasanakuAPI.csproj",
+        "projectPath": "C:\\Users\\SEBASTIAN\\Desktop\\PR2-2026-PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\PasanakuAPI.csproj",
         "packagesPath": "C:\\Users\\SEBASTIAN\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\SEBASTIAN\\Desktop\\PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\obj\\",
+        "outputPath": "C:\\Users\\SEBASTIAN\\Desktop\\PR2-2026-PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

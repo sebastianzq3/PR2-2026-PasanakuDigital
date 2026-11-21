@@ -1,33 +1,37 @@
 {
   "Version": 1,
-  "WorkspaceRootPath": "C:\\Users\\SEBASTIAN\\Desktop\\PasanakuDigital\\src\\PasanakuAPI\\",
+  "WorkspaceRootPath": "C:\\Users\\SEBASTIAN\\Desktop\\PR2-2026-PasanakuDigital\\src\\PasanakuAPI\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{309EA64D-DBB3-4CBA-A75C-49DEDD1DB28A}|PasanakuASPNET\\PasanakuAPI.csproj|c:\\users\\sebastian\\desktop\\pasanakudigital\\src\\pasanakuapi\\pasanakuaspnet\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{309EA64D-DBB3-4CBA-A75C-49DEDD1DB28A}|PasanakuASPNET\\PasanakuAPI.csproj|solutionrelative:pasanakuaspnet\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{309EA64D-DBB3-4CBA-A75C-49DEDD1DB28A}|PasanakuASPNET\\PasanakuAPI.csproj|c:\\users\\sebastian\\desktop\\pasanakudigital\\src\\pasanakuapi\\pasanakuaspnet\\controllers\\pasanakucontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "AbsoluteMoniker": "D:0:0:{309EA64D-DBB3-4CBA-A75C-49DEDD1DB28A}|PasanakuASPNET\\PasanakuAPI.csproj|c:\\users\\sebastian\\desktop\\pr2-2026-pasanakudigital\\src\\pasanakuapi\\pasanakuaspnet\\controllers\\pasanakucontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{309EA64D-DBB3-4CBA-A75C-49DEDD1DB28A}|PasanakuASPNET\\PasanakuAPI.csproj|solutionrelative:pasanakuaspnet\\controllers\\pasanakucontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{309EA64D-DBB3-4CBA-A75C-49DEDD1DB28A}|PasanakuASPNET\\PasanakuAPI.csproj|c:\\users\\sebastian\\desktop\\pasanakudigital\\src\\pasanakuapi\\pasanakuaspnet\\controllers\\authcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "AbsoluteMoniker": "D:0:0:{309EA64D-DBB3-4CBA-A75C-49DEDD1DB28A}|PasanakuASPNET\\PasanakuAPI.csproj|c:\\users\\sebastian\\desktop\\pr2-2026-pasanakudigital\\src\\pasanakuapi\\pasanakuaspnet\\controllers\\authcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{309EA64D-DBB3-4CBA-A75C-49DEDD1DB28A}|PasanakuASPNET\\PasanakuAPI.csproj|solutionrelative:pasanakuaspnet\\controllers\\authcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{309EA64D-DBB3-4CBA-A75C-49DEDD1DB28A}|PasanakuASPNET\\PasanakuAPI.csproj|c:\\users\\sebastian\\desktop\\pasanakudigital\\src\\pasanakuapi\\pasanakuaspnet\\repositories\\pasanakurepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "AbsoluteMoniker": "D:0:0:{309EA64D-DBB3-4CBA-A75C-49DEDD1DB28A}|PasanakuASPNET\\PasanakuAPI.csproj|c:\\users\\sebastian\\desktop\\pr2-2026-pasanakudigital\\src\\pasanakuapi\\pasanakuaspnet\\repositories\\pasanakurepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{309EA64D-DBB3-4CBA-A75C-49DEDD1DB28A}|PasanakuASPNET\\PasanakuAPI.csproj|solutionrelative:pasanakuaspnet\\repositories\\pasanakurepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{309EA64D-DBB3-4CBA-A75C-49DEDD1DB28A}|PasanakuASPNET\\PasanakuAPI.csproj|c:\\users\\sebastian\\desktop\\pasanakudigital\\src\\pasanakuapi\\pasanakuaspnet\\models\\pasanakumodels.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "AbsoluteMoniker": "D:0:0:{309EA64D-DBB3-4CBA-A75C-49DEDD1DB28A}|PasanakuASPNET\\PasanakuAPI.csproj|c:\\users\\sebastian\\desktop\\pr2-2026-pasanakudigital\\src\\pasanakuapi\\pasanakuaspnet\\models\\pasanakumodels.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{309EA64D-DBB3-4CBA-A75C-49DEDD1DB28A}|PasanakuASPNET\\PasanakuAPI.csproj|solutionrelative:pasanakuaspnet\\models\\pasanakumodels.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{309EA64D-DBB3-4CBA-A75C-49DEDD1DB28A}|PasanakuASPNET\\PasanakuAPI.csproj|c:\\users\\sebastian\\desktop\\pasanakudigital\\src\\pasanakuapi\\pasanakuaspnet\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "AbsoluteMoniker": "D:0:0:{309EA64D-DBB3-4CBA-A75C-49DEDD1DB28A}|PasanakuASPNET\\PasanakuAPI.csproj|c:\\users\\sebastian\\desktop\\pr2-2026-pasanakudigital\\src\\pasanakuapi\\pasanakuaspnet\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{309EA64D-DBB3-4CBA-A75C-49DEDD1DB28A}|PasanakuASPNET\\PasanakuAPI.csproj|solutionrelative:pasanakuaspnet\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{309EA64D-DBB3-4CBA-A75C-49DEDD1DB28A}|PasanakuASPNET\\PasanakuAPI.csproj|c:\\users\\sebastian\\desktop\\pr2-2026-pasanakudigital\\src\\pasanakuapi\\pasanakuaspnet\\services\\ipratelimitservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{309EA64D-DBB3-4CBA-A75C-49DEDD1DB28A}|PasanakuASPNET\\PasanakuAPI.csproj|solutionrelative:pasanakuaspnet\\services\\ipratelimitservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{309EA64D-DBB3-4CBA-A75C-49DEDD1DB28A}|PasanakuASPNET\\PasanakuAPI.csproj|c:\\users\\sebastian\\desktop\\pr2-2026-pasanakudigital\\src\\pasanakuapi\\pasanakuaspnet\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
       "RelativeMoniker": "D:0:0:{309EA64D-DBB3-4CBA-A75C-49DEDD1DB28A}|PasanakuASPNET\\PasanakuAPI.csproj|solutionrelative:pasanakuaspnet\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{309EA64D-DBB3-4CBA-A75C-49DEDD1DB28A}|PasanakuASPNET\\PasanakuAPI.csproj|c:\\users\\sebastian\\desktop\\pasanakudigital\\src\\pasanakuapi\\pasanakuaspnet\\pasanakuapi.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "AbsoluteMoniker": "D:0:0:{309EA64D-DBB3-4CBA-A75C-49DEDD1DB28A}|PasanakuASPNET\\PasanakuAPI.csproj|c:\\users\\sebastian\\desktop\\pr2-2026-pasanakudigital\\src\\pasanakuapi\\pasanakuaspnet\\pasanakuapi.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
       "RelativeMoniker": "D:0:0:{309EA64D-DBB3-4CBA-A75C-49DEDD1DB28A}|PasanakuASPNET\\PasanakuAPI.csproj|solutionrelative:pasanakuaspnet\\pasanakuapi.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
     }
   ],
@@ -37,21 +41,22 @@
       "VerticalTabListWidth": 256,
       "DocumentGroups": [
         {
-          "DockedHeight": 257,
-          "SelectedChildIndex": 8,
+          "DockedHeight": 349,
+          "SelectedChildIndex": 10,
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 3,
+              "DocumentIndex": 2,
               "Title": "PasanakuRepository.cs",
-              "DocumentMoniker": "C:\\Users\\SEBASTIAN\\Desktop\\PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\Repositories\\PasanakuRepository.cs",
+              "DocumentMoniker": "C:\\Users\\SEBASTIAN\\Desktop\\PR2-2026-PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\Repositories\\PasanakuRepository.cs",
               "RelativeDocumentMoniker": "PasanakuASPNET\\Repositories\\PasanakuRepository.cs",
-              "ToolTip": "C:\\Users\\SEBASTIAN\\Desktop\\PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\Repositories\\PasanakuRepository.cs",
+              "ToolTip": "C:\\Users\\SEBASTIAN\\Desktop\\PR2-2026-PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\Repositories\\PasanakuRepository.cs",
               "RelativeToolTip": "PasanakuASPNET\\Repositories\\PasanakuRepository.cs",
-              "ViewState": "AgIAAGIBAAAAAAAAAAAiwHYBAAABAAAAAAAAAA==",
+              "ViewState": "AgIAAO0AAAAAAAAAAAAswC0BAAAJAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-11-13T18:53:22.883Z",
-              "IsPinned": true
+              "IsPinned": true,
+              "EditorCaption": ""
             },
             {
               "$type": "Bookmark",
@@ -79,48 +84,63 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
-              "Title": "AuthController.cs",
-              "DocumentMoniker": "C:\\Users\\SEBASTIAN\\Desktop\\PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\Controllers\\AuthController.cs",
-              "RelativeDocumentMoniker": "PasanakuASPNET\\Controllers\\AuthController.cs",
-              "ToolTip": "C:\\Users\\SEBASTIAN\\Desktop\\PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\Controllers\\AuthController.cs",
-              "RelativeToolTip": "PasanakuASPNET\\Controllers\\AuthController.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAEMAAAABAAAAAAAAAA==",
+              "DocumentIndex": 5,
+              "Title": "IpRateLimitService.cs",
+              "DocumentMoniker": "C:\\Users\\SEBASTIAN\\Desktop\\PR2-2026-PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\Services\\IpRateLimitService.cs",
+              "RelativeDocumentMoniker": "PasanakuASPNET\\Services\\IpRateLimitService.cs",
+              "ToolTip": "C:\\Users\\SEBASTIAN\\Desktop\\PR2-2026-PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\Services\\IpRateLimitService.cs",
+              "RelativeToolTip": "PasanakuASPNET\\Services\\IpRateLimitService.cs",
+              "ViewState": "AgIAADAAAAAAAAAAAAAwwD8AAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-14T00:49:59.735Z"
+              "WhenOpened": "2026-11-21T02:21:01.535Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 1,
+              "Title": "AuthController.cs",
+              "DocumentMoniker": "C:\\Users\\SEBASTIAN\\Desktop\\PR2-2026-PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\Controllers\\AuthController.cs",
+              "RelativeDocumentMoniker": "PasanakuASPNET\\Controllers\\AuthController.cs",
+              "ToolTip": "C:\\Users\\SEBASTIAN\\Desktop\\PR2-2026-PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\Controllers\\AuthController.cs",
+              "RelativeToolTip": "PasanakuASPNET\\Controllers\\AuthController.cs",
+              "ViewState": "AgIAAHAAAAAAAAAAAAAwwHUAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-14T00:49:59.735Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
               "Title": "Program.cs",
-              "DocumentMoniker": "C:\\Users\\SEBASTIAN\\Desktop\\PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\Program.cs",
+              "DocumentMoniker": "C:\\Users\\SEBASTIAN\\Desktop\\PR2-2026-PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\Program.cs",
               "RelativeDocumentMoniker": "PasanakuASPNET\\Program.cs",
-              "ToolTip": "C:\\Users\\SEBASTIAN\\Desktop\\PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\Program.cs",
+              "ToolTip": "C:\\Users\\SEBASTIAN\\Desktop\\PR2-2026-PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\Program.cs",
               "RelativeToolTip": "PasanakuASPNET\\Program.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABAAAAAxAAAAAAAAAA==",
+              "ViewState": "AgIAACsAAAAAAAAAAADwv0EAAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-11-13T18:59:53.669Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 0,
               "Title": "PasanakuController.cs",
-              "DocumentMoniker": "C:\\Users\\SEBASTIAN\\Desktop\\PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\Controllers\\PasanakuController.cs",
+              "DocumentMoniker": "C:\\Users\\SEBASTIAN\\Desktop\\PR2-2026-PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\Controllers\\PasanakuController.cs",
               "RelativeDocumentMoniker": "PasanakuASPNET\\Controllers\\PasanakuController.cs",
-              "ToolTip": "C:\\Users\\SEBASTIAN\\Desktop\\PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\Controllers\\PasanakuController.cs",
+              "ToolTip": "C:\\Users\\SEBASTIAN\\Desktop\\PR2-2026-PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\Controllers\\PasanakuController.cs",
               "RelativeToolTip": "PasanakuASPNET\\Controllers\\PasanakuController.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAEkAAAABAAAAAAAAAA==",
+              "ViewState": "AgIAAGAAAAAAAAAAAADwv20AAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-13T18:57:03.625Z"
+              "WhenOpened": "2026-11-13T18:57:03.625Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 6,
+              "DocumentIndex": 7,
               "Title": "PasanakuAPI.csproj",
-              "DocumentMoniker": "C:\\Users\\SEBASTIAN\\Desktop\\PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\PasanakuAPI.csproj",
+              "DocumentMoniker": "C:\\Users\\SEBASTIAN\\Desktop\\PR2-2026-PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\PasanakuAPI.csproj",
               "RelativeDocumentMoniker": "PasanakuASPNET\\PasanakuAPI.csproj",
-              "ToolTip": "C:\\Users\\SEBASTIAN\\Desktop\\PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\PasanakuAPI.csproj",
+              "ToolTip": "C:\\Users\\SEBASTIAN\\Desktop\\PR2-2026-PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\PasanakuAPI.csproj",
               "RelativeToolTip": "PasanakuASPNET\\PasanakuAPI.csproj",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
@@ -128,27 +148,48 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 4,
+              "DocumentIndex": 3,
               "Title": "PasanakuModels.cs",
-              "DocumentMoniker": "C:\\Users\\SEBASTIAN\\Desktop\\PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\Models\\PasanakuModels.cs",
+              "DocumentMoniker": "C:\\Users\\SEBASTIAN\\Desktop\\PR2-2026-PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\Models\\PasanakuModels.cs",
               "RelativeDocumentMoniker": "PasanakuASPNET\\Models\\PasanakuModels.cs",
-              "ToolTip": "C:\\Users\\SEBASTIAN\\Desktop\\PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\Models\\PasanakuModels.cs",
+              "ToolTip": "C:\\Users\\SEBASTIAN\\Desktop\\PR2-2026-PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\Models\\PasanakuModels.cs",
               "RelativeToolTip": "PasanakuASPNET\\Models\\PasanakuModels.cs",
-              "ViewState": "AgIAADgAAAAAAAAAAAA4wEwAAAABAAAAAAAAAA==",
+              "ViewState": "AgIAAEAAAAAAAAAAAAAYwE0AAAAFAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-13T18:49:03.172Z"
+              "WhenOpened": "2026-11-13T18:49:03.172Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 6,
               "Title": "appsettings.json",
-              "DocumentMoniker": "C:\\Users\\SEBASTIAN\\Desktop\\PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\appsettings.json",
+              "DocumentMoniker": "C:\\Users\\SEBASTIAN\\Desktop\\PR2-2026-PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\appsettings.json",
               "RelativeDocumentMoniker": "PasanakuASPNET\\appsettings.json",
-              "ToolTip": "C:\\Users\\SEBASTIAN\\Desktop\\PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\appsettings.json",
+              "ToolTip": "C:\\Users\\SEBASTIAN\\Desktop\\PR2-2026-PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\appsettings.json",
               "RelativeToolTip": "PasanakuASPNET\\appsettings.json",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAoAAAAEAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
               "WhenOpened": "2026-11-13T18:44:57.558Z"
+            }
+          ]
+        },
+        {
+          "DockedHeight": 112,
+          "SelectedChildIndex": -1,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{34e76e81-ee4a-11d0-ae2e-00a0c90fffc3}"
+            }
+          ]
+        },
+        {
+          "DockedHeight": 47,
+          "SelectedChildIndex": -1,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{d78612c7-9962-4b83-95d9-268046dad23a}"
             }
           ]
         }

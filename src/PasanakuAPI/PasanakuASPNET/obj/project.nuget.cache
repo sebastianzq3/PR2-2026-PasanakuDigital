@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "F/tcrhcyXhA=",
+  "dgSpecHash": "U3Cwo7JMV3E=",
   "success": true,
-  "projectFilePath": "C:\\Users\\SEBASTIAN\\Desktop\\PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\PasanakuAPI.csproj",
+  "projectFilePath": "C:\\Users\\SEBASTIAN\\Desktop\\PR2-2026-PasanakuDigital\\src\\PasanakuAPI\\PasanakuASPNET\\PasanakuAPI.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\SEBASTIAN\\.nuget\\packages\\bcrypt.net-next\\4.2.0\\bcrypt.net-next.4.2.0.nupkg.sha512",
     "C:\\Users\\SEBASTIAN\\.nuget\\packages\\microsoft.aspnetcore.authentication.jwtbearer\\10.0.0\\microsoft.aspnetcore.authentication.jwtbearer.10.0.0.nupkg.sha512",

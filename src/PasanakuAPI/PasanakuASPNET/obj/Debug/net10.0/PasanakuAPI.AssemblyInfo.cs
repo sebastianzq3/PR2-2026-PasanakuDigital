@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("PasanakuAPI")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+bde0a430c39b5998fddfe562e00e63e36ae951c9")]
 [assembly: System.Reflection.AssemblyProductAttribute("PasanakuAPI")]
 [assembly: System.Reflection.AssemblyTitleAttribute("PasanakuAPI")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

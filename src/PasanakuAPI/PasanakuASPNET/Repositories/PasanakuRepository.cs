@@ -213,7 +213,8 @@ namespace PasanakuAPI.Repositories
                     mg.TurnoCobro,
                     mg.EstadoCobro,
                     p.ID AS IdPago,
-                    p.FechaPago
+                    p.FechaPago,
+                    p.ComprobanteUrl
                 FROM Miembros_Grupo mg
                 INNER JOIN Usuarios u ON mg.ID_Usuario = u.ID
                 LEFT JOIN Pagos p ON mg.ID_Grupo = p.ID_Grupo 
@@ -239,7 +240,8 @@ namespace PasanakuAPI.Repositories
                         TurnoCobro = reader.GetInt32(3),
                         EstadoCobro = reader.GetString(4),
                         PagoCicloActual = yaPago,
-                        FechaPagoCicloActual = yaPago ? reader.GetDateTime(6).ToString("dd/MM/yyyy HH:mm") : null
+                        FechaPagoCicloActual = yaPago ? reader.GetDateTime(6).ToString("dd/MM/yyyy HH:mm") : null,
+                        ComprobanteUrl = !reader.IsDBNull(7) ? reader.GetString(7) : null
                     });
                 }
             }
@@ -252,7 +254,7 @@ namespace PasanakuAPI.Repositories
         }
 
         // 7. Registrar pago de cuota en el ciclo actual
-        public async Task<(bool Exito, string Mensaje)> RegistrarPagoCicloActualAsync(int idGrupo, int idUsuario)
+        public async Task<(bool Exito, string Mensaje)> RegistrarPagoCicloActualAsync(int idGrupo, int idUsuario, string? comprobanteUrl)
         {
             using var conn = new SqlConnection(_connectionString);
             await conn.OpenAsync();
@@ -278,8 +280,8 @@ namespace PasanakuAPI.Repositories
                 return (false, "El Pasanaku no se encuentra activo.");
 
             string sqlInsert = @"
-                INSERT INTO Pagos (ID_Grupo, ID_Usuario, Monto, FechaPago, CicloCorrespondiente)
-                VALUES (@IdGrupo, @IdUsuario, @Monto, GETDATE(), @Ciclo);";
+                INSERT INTO Pagos (ID_Grupo, ID_Usuario, Monto, FechaPago, CicloCorrespondiente, ComprobanteUrl)
+                VALUES (@IdGrupo, @IdUsuario, @Monto, GETDATE(), @Ciclo, @ComprobanteUrl);";
 
             try
             {
@@ -288,9 +290,10 @@ namespace PasanakuAPI.Repositories
                 cmdInsert.Parameters.AddWithValue("@IdUsuario", idUsuario);
                 cmdInsert.Parameters.AddWithValue("@Monto", montoCuota);
                 cmdInsert.Parameters.AddWithValue("@Ciclo", cicloActual);
+                cmdInsert.Parameters.AddWithValue("@ComprobanteUrl", (object?)comprobanteUrl ?? DBNull.Value);
 
                 await cmdInsert.ExecuteNonQueryAsync();
-                return (true, "Pago registrado exitosamente.");
+                return (true, "Pago y comprobante registrados exitosamente.");
             }
             catch (SqlException ex) when (ex.Number == 2627 || ex.Number == 2601)
             {

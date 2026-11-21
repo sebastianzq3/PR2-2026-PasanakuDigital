@@ -2,6 +2,7 @@
 using Microsoft.IdentityModel.Tokens;
 using PasanakuAPI.Models;
 using PasanakuAPI.Repositories;
+using PasanakuAPI.Services;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
@@ -14,19 +15,68 @@ namespace PasanakuAPI.Controllers
     {
         private readonly PasanakuRepository _repository;
         private readonly IConfiguration _config;
+        private readonly IpRateLimitService _rateLimitService;
 
-        public AuthController(PasanakuRepository repository, IConfiguration config)
+        public AuthController(
+            PasanakuRepository repository,
+            IConfiguration config,
+            IpRateLimitService rateLimitService)
         {
             _repository = repository;
             _config = config;
+            _rateLimitService = rateLimitService;
+        }
+
+        private string ObtenerIpCliente()
+        {
+            // Soporta acceso detrás de proxy o directo por red local
+            if (Request.Headers.TryGetValue("X-Forwarded-For", out var forwardedFor) && !string.IsNullOrWhiteSpace(forwardedFor))
+            {
+                return forwardedFor.ToString().Split(',')[0].Trim();
+            }
+
+            return HttpContext.Connection.RemoteIpAddress?.ToString() ?? "ip-desconocida";
         }
 
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginRequest request)
         {
+            string clientIp = ObtenerIpCliente();
+
+            // 1. Verificar si la IP está temporalmente bloqueada
+            var (estaBloqueada, segundosRestantes) = _rateLimitService.VerificarBloqueo(clientIp);
+            if (estaBloqueada)
+            {
+                return StatusCode(StatusCodes.Status429TooManyRequests, new
+                {
+                    mensaje = "Demasiados intentos fallidos. Tu dirección IP ha sido bloqueada temporalmente por seguridad.",
+                    segundosRestantes = segundosRestantes
+                });
+            }
+
+            // 2. Validar credenciales contra SQL Server
             var usuario = await _repository.ValidarCredencialesAsync(request.Correo, request.Password);
             if (usuario == null)
-                return Unauthorized(new { mensaje = "Correo o contraseña incorrectos." });
+            {
+                var (quedoBloqueada, intentosRestantes, segundosBloqueo) = _rateLimitService.RegistrarIntentoFallido(clientIp);
+
+                if (quedoBloqueada)
+                {
+                    return StatusCode(StatusCodes.Status429TooManyRequests, new
+                    {
+                        mensaje = "Has alcanzado el límite de 5 intentos fallidos. Acceso bloqueado temporalmente por 5 minutos.",
+                        segundosRestantes = segundosBloqueo
+                    });
+                }
+
+                return Unauthorized(new
+                {
+                    mensaje = $"Correo o contraseña incorrectos. Te quedan {intentosRestantes} intento(s) antes del bloqueo temporal."
+                });
+            }
+
+            // 3. Login exitoso: limpiar historial de fallos de esa IP
+            _rateLimitService.ReiniciarIntentos(clientIp);
 
             var key = Encoding.UTF8.GetBytes(_config["Jwt:Key"]!);
             var claims = new[]

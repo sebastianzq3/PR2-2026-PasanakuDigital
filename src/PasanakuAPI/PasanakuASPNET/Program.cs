@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using PasanakuAPI.Repositories;
+using PasanakuAPI.Services;
 using System.Text;
 
 namespace PasanakuAPI
@@ -11,8 +12,15 @@ namespace PasanakuAPI
         {
             var builder = WebApplication.CreateBuilder(args);
 
+            // Asegura que wwwroot/comprobantes exista antes de inicializar StaticFiles
+            string comprobantesPath = Path.Combine(builder.Environment.ContentRootPath, "wwwroot", "comprobantes");
+            Directory.CreateDirectory(comprobantesPath);
+
             builder.Services.AddControllers();
             builder.Services.AddScoped<PasanakuRepository>();
+
+            // Servicio Singleton Anti-Bots (Baneo temporal de IP en memoria)
+            builder.Services.AddSingleton<IpRateLimitService>();
 
             // Configuración de Autenticación JWT
             var key = Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!);
@@ -41,9 +49,12 @@ namespace PasanakuAPI
             var app = builder.Build();
 
             app.UseHttpsRedirection();
+
+            // Habilita el acceso público a archivos estáticos en wwwroot/comprobantes
+            app.UseStaticFiles();
+
             app.UseCors("PermitirFrontend");
 
-            // Importante: UseAuthentication siempre antes de UseAuthorization
             app.UseAuthentication();
             app.UseAuthorization();
 

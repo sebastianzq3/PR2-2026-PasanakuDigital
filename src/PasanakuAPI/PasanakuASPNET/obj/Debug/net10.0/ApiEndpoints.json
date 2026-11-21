@@ -98,9 +98,19 @@
     "Order": 0,
     "Parameters": [
       {
-        "Name": "request",
-        "Type": "PasanakuAPI.Models.RegistrarPagoRequest",
-        "IsRequired": true
+        "Name": "IdGrupo",
+        "Type": "System.Int32",
+        "IsRequired": false
+      },
+      {
+        "Name": "IdUsuario",
+        "Type": "System.Int32",
+        "IsRequired": false
+      },
+      {
+        "Name": "Comprobante",
+        "Type": "Microsoft.AspNetCore.Http.IFormFile",
+        "IsRequired": false
       }
     ],
     "ReturnTypes": []
