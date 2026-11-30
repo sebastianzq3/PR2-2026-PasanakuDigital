@@ -288,7 +288,18 @@ Las operaciones se probaron contra SQL Server 2025 Express de dos formas: con un
 | Base de datos | **SQL Server 2025 Express** (autenticación mixta para el login `pasanaku_api`) |
 | Administración | SQL Server Management Studio (SSMS), RDP |
 
-**Alternativa (menor consumo):** Ubuntu Server 24.04 LTS + .NET 10 Runtime (Kestrel como servicio `systemd`) + Nginx como *reverse proxy* + SQL Server 2025 para Linux. La API ya usa autenticación SQL y `ForwardedHeaders`, así que no requiere cambios de código.
+**Alternativa propuesta por el equipo: Linux (Ubuntu Server + Nginx)**
+
+| Software | Versión |
+| :--- | :--- |
+| Sistema operativo | **Ubuntu Server 24.04 LTS x64** |
+| API | **ASP.NET Core Runtime 10** (Kestrel como servicio `systemd`). No hace falta el SDK si se publica la aplicación ya compilada |
+| Frontend y proxy | **Nginx**: sirve los archivos estáticos, termina HTTPS y reenvía `/api` a Kestrel |
+| Base de datos | **SQL Server 2025 (17.x) Express para Linux**, con CU 1 o posterior para Ubuntu 24.04 |
+
+Referencias: [.NET 10 en Ubuntu](https://learn.microsoft.com/en-us/dotnet/core/install/linux-ubuntu-decision) · [SQL Server 2025 en Linux](https://learn.microsoft.com/en-us/sql/linux/sql-server-linux-whats-new-2025?view=sql-server-ver17)
+
+La API ya usa autenticación SQL (`pasanaku_api`) y `ForwardedHeaders`, que toma la IP real del cliente cuando Nginx está en el mismo servidor. Por eso cualquiera de las dos opciones funciona sin cambios de código. Ubuntu consume menos recursos base; Windows Server es igual al entorno donde se desarrolló y probó el sistema. La elección final queda a criterio del docente según la plantilla disponible en Proxmox.
 
 **Variables de entorno de la API en el servidor:**
 
@@ -309,6 +320,8 @@ Cors__OrigenesPermitidos__0=https://<dominio-del-frontend>   (solo si el fronten
 | RAM | **6 GB** |
 | Almacenamiento | **80 GB** (disco SSD/virtio) |
 | Red | 1 interfaz, IP fija en la red del laboratorio |
+
+**Escenario ampliado (si la capacidad de Proxmox lo permite):** **4 vCPU, 8 GB de RAM y 80 GB SSD**. Este escenario da margen para varias sesiones de aula simultáneas con el sistema operativo, el proxy web, la API y la base de datos en la misma VM. Con esa capacidad, la API y la base de datos también podrían separarse en dos máquinas virtuales.
 
 ### 4. ¿Qué motor de base de datos y versión se utilizan?
 
