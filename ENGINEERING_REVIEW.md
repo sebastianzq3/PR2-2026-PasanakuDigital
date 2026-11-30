@@ -160,13 +160,3 @@ La revisión confirma estas rutas en el código, pero no ejecutó llamadas ni va
 5. **Conexión de usuarios y aplicaciones:** los participantes ingresarían desde un navegador a una dirección HTTPS del aula. Nginx serviría el frontend y reenviaría las solicitudes de API a ASP.NET Core. La API se conectaría a SQL Server mediante la interfaz local o una red privada. El puerto SQL 1433 no debería estar disponible para los usuarios. También se debe cambiar la URL del frontend que actualmente apunta a `https://localhost:7056/api` por la dirección del servidor.
 6. **Justificación de los recursos:** la máquina virtual ejecutaría el sistema operativo, el proxy web, la API y la base de datos. 4 vCPU y 8 GB de RAM ofrecen capacidad inicial para varias sesiones de aula con baja concurrencia. 80 GB permiten alojar el sistema, paquetes, base de datos, logs y respaldos iniciales.
 
-### Configuración para el piloto
-
-- Guardar la cadena de conexión y la clave JWT fuera de los archivos versionados, usando secretos o variables de entorno aprobadas por el docente.
-- Configurar HTTPS con un certificado del entorno de laboratorio.
-- Permitir HTTPS (443) a los usuarios; limitar SSH a administración y SQL 1433 a la conexión local o privada.
-- Programar respaldos diarios y comprobar una restauración. Los snapshots de Proxmox no reemplazan los respaldos de SQL Server.
-
-### Solicitud para aprobación
-
-Asignar estos recursos como entorno de laboratorio, sujeto a disponibilidad del clúster Proxmox y autorización del docente. Después del piloto, se pueden ajustar según el consumo real.
