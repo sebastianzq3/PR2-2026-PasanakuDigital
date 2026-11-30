@@ -39,7 +39,7 @@ En los pasanakus tradicionales gestionados de forma informal suelen presentarse:
 ---
 
 ## 4. Funcionalidades Principales
-* **Autenticación Segura con JWT:** Inicio y cierre de sesión validado contra SQL Server mediante JSON Web Tokens (`Bearer Token`).
+* **Autenticación Segura con JWT:** Inicio y cierre de sesión validado contra SQL Server mediante JSON Web Tokens (`Bearer Token`). Contraseñas almacenadas con **BCrypt** y bloqueo temporal de IP tras 5 intentos fallidos.
 * **Gestión de Participantes:** Registro de nuevos usuarios con validación de correo único en base de datos.
 * **Creación Transaccional de Grupos de Pasanaku:** Definición de nombre, cuota en Bolivianos (`Bs.`), frecuencia (`Semanal`, `Quincenal`, `Mensual`), fecha de inicio y asignación ordenada de turnos (`Turno #1`, `Turno #2`, etc.).
 * **Dashboard Financiero en Tiempo Real:** Visualización del turno actual, cuota individual, pozo total (`MontoCuota * TotalMiembros`), barra de progreso de recaudación y tarjeta destacada del receptor del turno.
@@ -75,31 +75,45 @@ cd PasanakuDigital
 ```
 
 ### Paso 2: Inicializar la Base de Datos en SQL Server
-1. Abre **SQL Server Management Studio (SSMS)** y conéctate a tu instancia local (`localhost` o `localhost\SQLEXPRESS`).
-2. Abre el script ubicado en `database/01_schema_y_seed.sql` (o ejecuta el script provisto en [`docs/modelo-de-datos.md`](docs/modelo-de-datos.md)).
-3. Ejecuta el script completo (`F5`). Esto creará la base de datos `PasanakuDB`, las 4 tablas normalizadas en 3FN y los 5 usuarios de prueba con contraseña `123456`.
+Los scripts están en [`database/`](database/) y se ejecutan en orden (desde SSMS con `F5`, o con `sqlcmd`):
+
+| Situación | Scripts a ejecutar |
+| :--- | :--- |
+| **Instalación nueva** | `01_schema.sql` → `02_seed.sql` |
+| **Ya tenías la BD de la versión anterior** | `03_migracion_v2.sql` (conserva tus datos) |
+| **Servidor (producción)** | además `04_usuario_api.sql` (usuario SQL de mínimo privilegio) y `05_backup.sql` (respaldos) |
+
+```powershell
+sqlcmd -S .\SQLEXPRESS -E -C -i database\01_schema.sql
+sqlcmd -S .\SQLEXPRESS -E -C -i database\02_seed.sql
+```
+
+Esto crea `PasanakuDB`, sus 4 tablas en 3FN y 5 usuarios de prueba con contraseña `123456` (guardada como hash **BCrypt**).
 
 ### Paso 3: Configurar y Ejecutar el Backend (C# Web API)
-1. Abre la solución `PasanakuAPI.sln` en **Visual Studio**.
-2. Revisa el archivo `src/PasanakuAPI/appsettings.json` y asegúrate de que el `Server` en `SqlServerConnection` apunte a tu instancia local:
-   ```json
-   "ConnectionStrings": {
-     "SqlServerConnection": "Server=localhost;Database=PasanakuDB;Trusted_Connection=True;TrustServerCertificate=True;"
-   }
+1. Abre la solución `src/PasanakuAPI/PasanakuAPI.sln` en **Visual Studio**.
+2. La cadena de conexión local está en `appsettings.Development.json` (`Server=.\SQLEXPRESS;Database=PasanakuDB;Trusted_Connection=True;...`). Ajústala si tu instancia tiene otro nombre.
+3. **Configura la clave JWT como secreto local** (ya no está en el repositorio). Desde `src/PasanakuAPI/PasanakuASPNET`:
+   ```powershell
+   dotnet user-secrets set "Jwt:Key" "<una-clave-aleatoria-de-al-menos-32-caracteres>"
    ```
-   *(Nota: Por seguridad, nunca subas contraseñas reales de producción al repositorio).*
-3. Restaura los paquetes NuGet (`Microsoft.Data.SqlClient` y `Microsoft.AspNetCore.Authentication.JwtBearer`).
-4. Presiona **F5** para iniciar el servidor. Verifica en la consola de salida que la API esté escuchando en `https://localhost:7056`.
+   Sin esta clave la API no arranca y muestra un mensaje indicando cómo configurarla.
+4. Presiona **F5**. La API escucha en `https://localhost:7056`.
+5. Pruebas unitarias: `dotnet test src/PasanakuAPI/PasanakuAPI.sln`.
+
+> **En el servidor** no se usan *user secrets*: define las variables de entorno `Jwt__Key`, `ConnectionStrings__SqlServerConnection` (con el usuario `pasanaku_api`) y `Cors__OrigenesPermitidos__0` (URL del frontend).
 
 ### Paso 4: Ejecutar el Frontend
-1. Ve a la carpeta `src/frontend/` y verifica en la línea 1 de `app.js` que la constante `API_ROOT` coincida con el puerto de tu API:
-   ```javascript
-   const API_ROOT = "https://localhost:7056/api";
-   ```
-2. Abre el archivo `src/frontend/index.html` en tu navegador (o utiliza la extensión *Live Server* de VS Code).
+1. Verifica en `src/PasanakuFrontend/config.js` que `PASANAKU_API_ORIGIN` apunte a tu API (por defecto `https://localhost:7056`). Es el único archivo que se cambia al desplegar.
+2. Abre `src/PasanakuFrontend/index.html` con la extensión *Live Server* de VS Code (o en el navegador).
 3. Inicia sesión con la cuenta de prueba precargada:
-   * **Correo:** `valeria@pasanaku.bo`
+   * **Correo:** `valeria@pasanaku.bo` (organizadora del grupo demo)
    * **Contraseña:** `123456`
+
+### Roles y permisos
+* **Organizador** (quien crea el Pasanaku): edita o cancela el grupo, registra el pago de cualquier miembro, anula pagos erróneos del turno en curso y entrega el pozo.
+* **Participante**: ve solo los grupos donde participa y registra únicamente su propio pago.
+* **Cualquier usuario**: edita su perfil, cambia su contraseña y puede dar de baja su cuenta (si no está en un Pasanaku activo).
 
 ---
 
@@ -128,16 +142,23 @@ PasanakuDigital/
 │   └── equipo/
 │       ├── integrantes-y-roles.md
 │       └── acuerdos-de-trabajo.md
+├── ENGINEERING_REVIEW.md
 ├── database/
-│   └── 01_schema_y_seed.sql
+│   ├── 01_schema.sql
+│   ├── 02_seed.sql
+│   ├── 03_migracion_v2.sql
+│   ├── 04_usuario_api.sql
+│   └── 05_backup.sql
 ├── src/
-│   ├── PasanakuAPI/         # Proyecto C# ASP.NET Core Web API
-│   └── frontend/            # Cliente Web (index.html, style.css, app.js)
+│   ├── PasanakuAPI/
+│   │   ├── PasanakuAPI.sln
+│   │   ├── PasanakuASPNET/      # Proyecto C# ASP.NET Core Web API
+│   │   └── PasanakuAPI.Tests/   # Pruebas unitarias (xUnit)
+│   └── PasanakuFrontend/        # Cliente Web (index.html, style.css, app.js, config.js)
 ├── .github/
 │   ├── ISSUE_TEMPLATE/
 │   │   └── reporte-de-tarea-o-bug.md
 │   └── pull_request_template.md
-└── PasanakuAPI.sln
 ```
 
 ### Índice de Documentación Oficial (`docs/`)

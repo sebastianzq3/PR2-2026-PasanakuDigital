@@ -89,6 +89,7 @@
                     <select id="selectorGrupo" class="select-grupo" onchange="cambiarGrupoSeleccionado()"></select>
                     <button class="btn-outline" onclick="abrirModalUsuario()">+ Participante</button>
                     <button class="btn-aguayo-sm" onclick="abrirModalGrupo()">+ Crear Pasanaku</button>
+                    <button class="btn-outline" onclick="abrirModalPerfil()">Mi Perfil</button>
                     <button class="btn-logout" onclick="cerrarSesion()">Salir</button>
                 </div>
             </div>
@@ -99,10 +100,14 @@
                 <div>
                     <span class="badge-frecuencia" id="frecuenciaGrupo">Cargando...</span>
                     <h1 id="nombreGrupo">Pasanaku Digital</h1>
-                    <p class="subtitle">Inicio del ciclo: <span id="fechaInicio">--/--/----</span></p>
+                    <p class="subtitle">Inicio del ciclo: <span id="fechaInicio">--/--/----</span> · Organizador: <span id="nombreOrganizador">--</span></p>
                 </div>
                 <div class="estado-wrapper">
                     <span class="estado-pill" id="estadoGrupo">Activo</span>
+                    <div id="accionesOrganizador" class="acciones-organizador oculto">
+                        <button class="btn-outline" onclick="abrirModalEditarGrupo()">Editar Pasanaku</button>
+                        <button class="btn-peligro" onclick="cancelarGrupoActivo()">Cancelar Pasanaku</button>
+                    </div>
                 </div>
             </div>
         </header>
@@ -110,6 +115,12 @@
         <main class="container">
             <div id="alertaMensaje" class="alerta oculto"></div>
 
+            <section id="estadoSinGrupos" class="card estado-vacio oculto">
+                <h3>Aún no participas en ningún Pasanaku</h3>
+                <p>Crea uno nuevo con el botón <strong>+ Crear Pasanaku</strong> o pide al organizador de un grupo que te agregue.</p>
+            </section>
+
+            <div id="contenidoGrupo">
             <!-- Indicadores Financieros -->
             <section class="metrics-row">
                 <article class="card metric-card">
@@ -152,11 +163,15 @@
             <section class="miembros-section">
                 <div class="section-header">
                     <h3>Estado de Aportes y Comprobantes del Turno</h3>
-                    <span id="contadorPagos" class="contador-pagos">0/0 Pagados</span>
+                    <div class="section-header-acciones">
+                        <button class="btn-outline" onclick="abrirModalHistorial()">Historial de pagos</button>
+                        <span id="contadorPagos" class="contador-pagos">0/0 Pagados</span>
+                    </div>
                 </div>
 
                 <div id="listaMiembros" class="miembros-grid"></div>
             </section>
+            </div>
         </main>
     </div>
 
@@ -317,6 +332,136 @@
     </div>
 
     <!-- ========================================== -->
+    <!-- MODAL 5: MI PERFIL (editar / contraseña / baja) -->
+    <!-- ========================================== -->
+    <div id="modalPerfil" class="modal-backdrop oculto">
+        <div class="card modal-card">
+            <div class="modal-header">
+                <h3>Mi Perfil</h3>
+                <button class="btn-close" onclick="cerrarModales()">&times;</button>
+            </div>
+            <p class="subtitle" id="perfilInfo">Correo: -- | Registrado: --</p>
+
+            <form id="formPerfil" onsubmit="guardarPerfil(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="perfilNombre">Nombre</label>
+                        <input type="text" id="perfilNombre" required maxlength="50">
+                    </div>
+                    <div class="form-group">
+                        <label for="perfilApellido">Apellido</label>
+                        <input type="text" id="perfilApellido" required maxlength="50">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="perfilTelefono">Teléfono / Celular</label>
+                    <input type="text" id="perfilTelefono" required maxlength="20">
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn-pagar">Guardar cambios</button>
+                </div>
+            </form>
+
+            <hr class="divider">
+
+            <form id="formPassword" onsubmit="cambiarPassword(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="pwdActual">Contraseña actual</label>
+                        <input type="password" id="pwdActual" required autocomplete="current-password">
+                    </div>
+                    <div class="form-group">
+                        <label for="pwdNueva">Nueva contraseña (mín. 6)</label>
+                        <input type="password" id="pwdNueva" required minlength="6" maxlength="72" autocomplete="new-password">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn-outline">Cambiar contraseña</button>
+                </div>
+            </form>
+
+            <hr class="divider">
+
+            <div class="zona-peligro">
+                <p>Dar de baja tu cuenta la desactiva (tu historial de pagos se conserva). No es posible si participas en un Pasanaku activo.</p>
+                <button type="button" class="btn-peligro" onclick="darDeBajaCuenta()">Dar de baja mi cuenta</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 6: EDITAR PASANAKU (solo organizador) -->
+    <!-- ========================================== -->
+    <div id="modalEditarGrupo" class="modal-backdrop oculto">
+        <div class="card modal-card">
+            <div class="modal-header">
+                <h3>Editar Pasanaku</h3>
+                <button class="btn-close" onclick="cerrarModales()">&times;</button>
+            </div>
+            <p class="subtitle" id="editarGrupoAviso"></p>
+            <form id="formEditarGrupo" onsubmit="guardarEdicionGrupo(event)">
+                <div class="form-group">
+                    <label for="edtNombre">Nombre del Pasanaku</label>
+                    <input type="text" id="edtNombre" required maxlength="100">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="edtMonto">Monto de Cuota (Bs.)</label>
+                        <input type="number" id="edtMonto" step="0.01" min="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edtFrecuencia">Frecuencia</label>
+                        <select id="edtFrecuencia" required>
+                            <option value="Semanal">Semanal</option>
+                            <option value="Quincenal">Quincenal</option>
+                            <option value="Mensual">Mensual</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="edtFecha">Fecha de Inicio</label>
+                        <input type="date" id="edtFecha" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-cancel" onclick="cerrarModales()">Cancelar</button>
+                    <button type="submit" class="btn-pagar">Guardar cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 7: HISTORIAL DE PAGOS Y ANULACIONES  -->
+    <!-- ========================================== -->
+    <div id="modalHistorial" class="modal-backdrop oculto">
+        <div class="card modal-card modal-large">
+            <div class="modal-header">
+                <h3>Historial de pagos</h3>
+                <button class="btn-close" onclick="cerrarModales()">&times;</button>
+            </div>
+            <div class="tabla-scroll">
+                <table class="tabla-historial">
+                    <thead>
+                        <tr>
+                            <th>Turno</th>
+                            <th>Participante</th>
+                            <th>Monto</th>
+                            <th>Fecha</th>
+                            <th>Registrado por</th>
+                            <th>Estado</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="cuerpoHistorial"></tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel" onclick="cerrarModales()">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
     <!-- FOOTER CON CRÉDITOS DEL EQUIPO             -->
     <!-- ========================================== -->
     <footer class="site-footer">
@@ -328,6 +473,7 @@
         </div>
     </footer>
 
+    <script src="config.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

@@ -13,12 +13,12 @@ namespace PasanakuAPI.Controllers
     [Route("api/[controller]")]
     public class AuthController : ControllerBase
     {
-        private readonly PasanakuRepository _repository;
+        private readonly IPasanakuRepository _repository;
         private readonly IConfiguration _config;
         private readonly IpRateLimitService _rateLimitService;
 
         public AuthController(
-            PasanakuRepository repository,
+            IPasanakuRepository repository,
             IConfiguration config,
             IpRateLimitService rateLimitService)
         {
@@ -27,16 +27,10 @@ namespace PasanakuAPI.Controllers
             _rateLimitService = rateLimitService;
         }
 
-        private string ObtenerIpCliente()
-        {
-            // Soporta acceso detrás de proxy o directo por red local
-            if (Request.Headers.TryGetValue("X-Forwarded-For", out var forwardedFor) && !string.IsNullOrWhiteSpace(forwardedFor))
-            {
-                return forwardedFor.ToString().Split(',')[0].Trim();
-            }
-
-            return HttpContext.Connection.RemoteIpAddress?.ToString() ?? "ip-desconocida";
-        }
+        // La IP real la resuelve el middleware ForwardedHeaders (solo confía en proxies conocidos).
+        // Ya no se lee X-Forwarded-For directamente: un cliente podía falsificarlo para evadir el bloqueo.
+        private string ObtenerIpCliente() =>
+            HttpContext.Connection.RemoteIpAddress?.ToString() ?? "ip-desconocida";
 
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginRequest request)
@@ -50,11 +44,11 @@ namespace PasanakuAPI.Controllers
                 return StatusCode(StatusCodes.Status429TooManyRequests, new
                 {
                     mensaje = "Demasiados intentos fallidos. Tu dirección IP ha sido bloqueada temporalmente por seguridad.",
-                    segundosRestantes = segundosRestantes
+                    segundosRestantes
                 });
             }
 
-            // 2. Validar credenciales contra SQL Server
+            // 2. Validar credenciales contra SQL Server (BCrypt)
             var usuario = await _repository.ValidarCredencialesAsync(request.Correo, request.Password);
             if (usuario == null)
             {
@@ -101,7 +95,7 @@ namespace PasanakuAPI.Controllers
             return Ok(new
             {
                 token = tokenHandler.WriteToken(token),
-                usuario = usuario
+                usuario
             });
         }
 
@@ -109,10 +103,7 @@ namespace PasanakuAPI.Controllers
         public async Task<IActionResult> Registrar([FromBody] RegistrarUsuarioRequest request)
         {
             var resultado = await _repository.RegistrarUsuarioAsync(request);
-            if (!resultado.Exito)
-                return BadRequest(new { mensaje = resultado.Mensaje });
-
-            return Ok(new { mensaje = resultado.Mensaje, idUsuario = resultado.IdNuevo });
+            return this.ResultadoHttp(resultado, new { mensaje = resultado.Mensaje, idUsuario = resultado.IdGenerado });
         }
     }
 }
