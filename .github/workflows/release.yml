@@ -1,0 +1,47 @@
+name: CI y Release
+
+# - En cada push o pull request: compila y ejecuta las pruebas.
+# - Al subir una etiqueta v* (por ejemplo v1.0.0-rc.1): además publica el paquete
+#   autónomo para Windows y crea la Release en GitHub con el ZIP adjunto.
+on:
+  push:
+    branches: [master, main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Compilar y probar
+        run: dotnet test src/PasanakuAPI/PasanakuAPI.sln -c Release
+
+      - name: Publicar paquete autónomo (API + frontend)
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $pkg = "dist/PasanakuDigital"
+          dotnet publish src/PasanakuAPI/PasanakuASPNET/PasanakuAPI.csproj -c Release -r win-x64 --self-contained true -o "$pkg/api"
+          Copy-Item database "$pkg/database" -Recurse
+          Copy-Item iniciar.ps1, README.md "$pkg/"
+          Compress-Archive -Path $pkg -DestinationPath "dist/PasanakuDigital_${{ github.ref_name }}_win-x64.zip"
+          (Get-FileHash "dist/PasanakuDigital_${{ github.ref_name }}_win-x64.zip" -Algorithm SHA256).Hash
+
+      - name: Crear Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Pasanaku Digital ${{ github.ref_name }}
+          body_path: docs/releases/${{ github.ref_name }}.md
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          files: dist/*.zip

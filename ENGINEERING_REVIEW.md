@@ -379,7 +379,7 @@ cd src\PasanakuAPI\PasanakuASPNET
 dotnet user-secrets set "Jwt:Key" "<clave-aleatoria-de-32+-caracteres>"
 ```
 
-**Pendientes fuera del alcance de esta jornada:** agregar un `.gitignore` (las carpetas `bin/`, `obj/` y `.vs/` siguen versionadas) y rotar la clave JWT anterior. Esa clave quedó en el historial de Git; ya no se usa, pero conviene asumir que está comprometida.
+**Pendientes fuera del alcance de esta jornada:** ~~agregar un `.gitignore`~~ (resuelto en `v1.0.0-rc.1`) y rotar la clave JWT anterior. Esa clave quedó en el historial de Git; ya no se usa, pero conviene asumir que está comprometida.
 
 ---
 

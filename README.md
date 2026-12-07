@@ -2,7 +2,8 @@
 
 > **Asignatura:** Programación II (`PRO-212`) — Universidad Franz Tamayo (UNIFRANZ), Sede Cochabamba  
 > **Semestre:** 02/2026  
-> **Estado del Proyecto:** Funcional (MVP Completo — Etapa 1 Finalizada)
+> **Versión:** `v1.0.0-rc.1` (Release Candidate 1 para el Quality Assurance Day del 07/12/2026)  
+> **Descarga:** [Releases](https://github.com/sebastianzq3/PR2-2026-PasanakuDigital/releases)
 
 ---
 
@@ -44,129 +45,162 @@ En los pasanakus tradicionales gestionados de forma informal suelen presentarse:
 * **Creación Transaccional de Grupos de Pasanaku:** Definición de nombre, cuota en Bolivianos (`Bs.`), frecuencia (`Semanal`, `Quincenal`, `Mensual`), fecha de inicio y asignación ordenada de turnos (`Turno #1`, `Turno #2`, etc.).
 * **Dashboard Financiero en Tiempo Real:** Visualización del turno actual, cuota individual, pozo total (`MontoCuota * TotalMiembros`), barra de progreso de recaudación y tarjeta destacada del receptor del turno.
 * **Control de Pagos por Ciclo:** Registro de aportes individuales protegido por restricciones SQL para impedir pagos duplicados en el mismo ciclo.
+* **Gestión del Pasanaku (CRUD):** editar nombre/cuota/frecuencia (antes del primer pago) y cancelar el grupo (baja lógica).
+* **Historial y anulación de pagos:** el organizador anula un pago erróneo del turno en curso indicando el motivo.
+* **Perfil de usuario:** editar datos, cambiar contraseña y dar de baja la cuenta.
+* **Comprobantes:** adjuntar imagen o PDF (`.jpg`, `.png`, `.pdf`) al registrar un pago.
+* **Ejecución en red local:** un solo equipo ejecuta la API y la página; el resto entra desde el navegador con `http://<IP>:5200`.
 * **Entrega de Pozo y Avance Automático de Turno:** Bloqueo preventivo que solo habilita el cierre de turno cuando el 100% de los miembros ha pagado su cuota, avanzando al siguiente ciclo o finalizando el Pasanaku mediante transacciones ACID.
 
 ---
 
-## 5. Tecnologías y Requisitos del Entorno
+## 5. Tecnologías
 
-| Capa | Tecnología Utilizada |
+| Capa | Tecnología |
 | :--- | :--- |
-| **Frontend** | HTML5, CSS3 (Flexbox / Custom Properties / Responsive Design), Vanilla JavaScript (`fetch` API) |
-| **Backend** | C# — ASP.NET Core Web API (`.NET 10.0`) |
-| **Acceso a Datos** | ADO.NET puro mediante NuGet `Microsoft.Data.SqlClient` (Sin Entity Framework) |
-| **Seguridad** | `Microsoft.AspNetCore.Authentication.JwtBearer` (Tokens JWT HMAC-SHA256) |
-| **Base de Datos** | Microsoft SQL Server (Modelo Relacional en 3FN) |
-
-### Requisitos Previos
-1. **Visual Studio 2022 / 2026 Community** con la carga de trabajo *ASP.NET y desarrollo web*.
-2. **.NET SDK 8.0 / 9.0 / 10.0** instalado.
-3. **Microsoft SQL Server** (Express o Developer Edition) y **SQL Server Management Studio (SSMS)**.
-4. Navegador web moderno (Chrome, Edge, Brave o Firefox).
+| **Frontend** | HTML5, CSS3, Vanilla JavaScript (`fetch`), servido por la propia API |
+| **Backend** | C# — ASP.NET Core Web API (`.NET 10`) |
+| **Acceso a datos** | ADO.NET con `Microsoft.Data.SqlClient` (sin Entity Framework) |
+| **Seguridad** | JWT (HMAC-SHA256), BCrypt, bloqueo de IP tras 5 intentos |
+| **Base de datos** | Microsoft SQL Server (Express 2019 o posterior), modelo en 3FN |
+| **CI/CD** | GitHub Actions: pruebas en cada push y Release automática al subir una etiqueta `v*` |
 
 ---
 
-## 6. Instrucciones de Instalación, Configuración y Ejecución
+## 6. Instalación y ejecución (guía para QA)
 
-### Paso 1: Clonar el repositorio
-```bash
-git clone https://github.com/TU_USUARIO/PasanakuDigital.git
-cd PasanakuDigital
-```
-
-### Paso 2: Inicializar la Base de Datos en SQL Server
-Los scripts están en [`database/`](database/) y se ejecutan en orden (desde SSMS con `F5`, o con `sqlcmd`):
-
-| Situación | Scripts a ejecutar |
+### Requisitos
+| Para... | Necesitas |
 | :--- | :--- |
-| **Instalación nueva** | `01_schema.sql` → `02_seed.sql` |
-| **Ya tenías la BD de la versión anterior** | `03_migracion_v2.sql` (conserva tus datos) |
-| **Servidor (producción)** | además `04_usuario_api.sql` (usuario SQL de mínimo privilegio) y `05_backup.sql` (respaldos) |
+| Usar el paquete de la Release (recomendado) | Windows 10/11 x64, **SQL Server Express** con la instancia `.\SQLEXPRESS` y `sqlcmd` (incluido con SQL Server / SSMS). **No** hace falta instalar .NET. |
+| Ejecutar desde el código | Lo anterior + **SDK de .NET 10** |
+| Entrar desde otro equipo de la red | Solo un navegador moderno |
 
-```powershell
-sqlcmd -S .\SQLEXPRESS -E -C -i database\01_schema.sql
-sqlcmd -S .\SQLEXPRESS -E -C -i database\02_seed.sql
-```
-
-Esto crea `PasanakuDB`, sus 4 tablas en 3FN y 5 usuarios de prueba con contraseña `123456` (guardada como hash **BCrypt**).
-
-### Paso 3: Configurar y Ejecutar el Backend (C# Web API)
-1. Abre la solución `src/PasanakuAPI/PasanakuAPI.sln` en **Visual Studio**.
-2. La cadena de conexión local está en `appsettings.Development.json` (`Server=.\SQLEXPRESS;Database=PasanakuDB;Trusted_Connection=True;...`). Ajústala si tu instancia tiene otro nombre.
-3. **Configura la clave JWT como secreto local** (ya no está en el repositorio). Desde `src/PasanakuAPI/PasanakuASPNET`:
+### Opción A — Paquete de la Release (sin compilar)
+1. Descarga `PasanakuDigital_v1.0.0-rc.1_win-x64.zip` desde [Releases](https://github.com/sebastianzq3/PR2-2026-PasanakuDigital/releases) y descomprímelo.
+2. Abre PowerShell en la carpeta `PasanakuDigital` y ejecuta:
    ```powershell
-   dotnet user-secrets set "Jwt:Key" "<una-clave-aleatoria-de-al-menos-32-caracteres>"
+   powershell -ExecutionPolicy Bypass -File .\iniciar.ps1 -InicializarBD
    ```
-   Sin esta clave la API no arranca y muestra un mensaje indicando cómo configurarla.
-4. Presiona **F5**. La API escucha en `https://localhost:7056`.
-5. Pruebas unitarias: `dotnet test src/PasanakuAPI/PasanakuAPI.sln`.
+   `-InicializarBD` crea la base `PasanakuDB` y los datos de prueba. Es seguro repetirlo: si la base ya existe no borra nada. Las siguientes veces basta con `.\iniciar.ps1`.
+3. Abre **http://localhost:5200** e inicia sesión con un usuario de prueba (ver abajo).
 
-> **En el servidor** no se usan *user secrets*: define las variables de entorno `Jwt__Key`, `ConnectionStrings__SqlServerConnection` (con el usuario `pasanaku_api`) y `Cors__OrigenesPermitidos__0` (URL del frontend).
+### Opción B — Desde el código fuente
+```powershell
+git clone https://github.com/sebastianzq3/PR2-2026-PasanakuDigital.git
+```
+```powershell
+cd PR2-2026-PasanakuDigital
+```
+```powershell
+powershell -ExecutionPolicy Bypass -File .\iniciar.ps1 -InicializarBD
+```
+El script compila y ejecuta la API con `dotnet run` y sirve la página desde `src/PasanakuFrontend`. Abre **http://localhost:5200**.
 
-### Paso 4: Ejecutar el Frontend
-1. Verifica en `src/PasanakuFrontend/config.js` que `PASANAKU_API_ORIGIN` apunte a tu API (por defecto `https://localhost:7056`). Es el único archivo que se cambia al desplegar.
-2. Abre `src/PasanakuFrontend/index.html` con la extensión *Live Server* de VS Code (o en el navegador).
-3. Inicia sesión con la cuenta de prueba precargada:
-   * **Correo:** `valeria@pasanaku.bo` (organizadora del grupo demo)
-   * **Contraseña:** `123456`
+Parámetros útiles de `iniciar.ps1`:
+
+| Parámetro | Uso | Predeterminado |
+| :--- | :--- | :--- |
+| `-Instancia` | Otra instancia de SQL Server, p. ej. `"localhost"` | `.\SQLEXPRESS` |
+| `-Puerto` | Otro puerto si el 5200 está ocupado | `5200` |
+| `-CadenaConexion` | Cadena completa (p. ej. con usuario SQL) | Autenticación de Windows |
+
+La clave JWT se genera al azar en cada arranque (por eso, al reiniciar la API hay que volver a iniciar sesión). No hay contraseñas ni claves en el repositorio.
+
+### Ejecución en red local (varios equipos)
+1. En el equipo servidor ejecuta `iniciar.ps1`. La consola muestra las direcciones, por ejemplo `http://192.168.1.13:5200`.
+2. Si Windows lo pide, permite el acceso en **redes privadas**, o abre el puerto en PowerShell **como administrador**:
+   ```powershell
+   New-NetFirewallRule -DisplayName "Pasanaku 5200" -Direction Inbound -Protocol TCP -LocalPort 5200 -Action Allow -Profile Private
+   ```
+3. En los demás equipos (PC o celular en la misma red) abre esa dirección en el navegador. No necesitan instalar nada.
+4. Comprobación rápida: `http://<IP>:5200/api/salud` debe responder `{"estado":"ok", ... "baseDeDatos":"conectada"}`.
+
+### Usuarios y datos de prueba
+Todos tienen la contraseña **`123456`** (solo datos de demostración; en la base se guarda el hash BCrypt).
+
+| Correo | Rol en el grupo demo |
+| :--- | :--- |
+| `valeria@pasanaku.bo` | **Organizadora** del grupo «Pasanaku Amigos y Tecnología» (turno 1) |
+| `carlos@pasanaku.bo` | Participante (turno 2) |
+| `camila@pasanaku.bo` | Participante, **receptora del turno actual** (turno 3) |
+| `diego@pasanaku.bo` | Participante (turno 4) |
+| `lucia@pasanaku.bo` | Participante (turno 5) |
+
+El grupo demo es **semanal, cuota Bs. 500, 5 miembros, turno 3 en curso**. También puedes registrar cuentas nuevas desde la pantalla de inicio.
+
+### Pruebas automatizadas
+```powershell
+dotnet test src/PasanakuAPI/PasanakuAPI.sln
+```
+24 pruebas unitarias (xUnit). GitHub Actions las ejecuta en cada push.
+
+### Otros scripts de base de datos
+| Situación | Script |
+| :--- | :--- |
+| Base de la versión 1 (contraseñas en texto plano) | `database/03_migracion_v2.sql` (conserva los datos) |
+| Servidor: usuario SQL de mínimo privilegio | `database/04_usuario_api.sql` |
+| Copias de seguridad | `database/05_backup.sql` |
 
 ### Roles y permisos
 * **Organizador** (quien crea el Pasanaku): edita o cancela el grupo, registra el pago de cualquier miembro, anula pagos erróneos del turno en curso y entrega el pozo.
 * **Participante**: ve solo los grupos donde participa y registra únicamente su propio pago.
 * **Cualquier usuario**: edita su perfil, cambia su contraseña y puede dar de baja su cuenta (si no está en un Pasanaku activo).
 
+### Guion sugerido para QA
+1. Inicia sesión como `valeria@pasanaku.bo`: el turno 3 tiene 2 de 5 pagos.
+2. Registra los pagos pendientes (con o sin comprobante). Prueba pagar dos veces al mismo miembro: debe rechazarlo.
+3. Pulsa **Entregar Pozo y Cerrar Turno**: avanza al turno 4.
+4. Abre **Historial de pagos** y anula un pago del turno en curso indicando el motivo.
+5. Entra en otra pestaña privada como `diego@pasanaku.bo`: solo puede pagar su propia cuota y no puede cerrar el turno.
+6. Crea un Pasanaku nuevo con **+ Crear Pasanaku**, sortea los turnos, edítalo y cancélalo.
+7. En **Mi Perfil** cambia datos y contraseña; cierra sesión y vuelve a entrar.
+8. Reinicia la API: los datos y el turno se conservan (persistencia en SQL Server).
+
 ---
 
-## 7. Estructura del Repositorio y Enlaces a la Documentación
+## 7. Errores y limitaciones conocidas
+
+Los problemas abiertos se registran en [Issues](https://github.com/sebastianzq3/PR2-2026-PasanakuDigital/issues).
+
+* En red local la aplicación usa **HTTP sin cifrar**; para internet debe publicarse detrás de HTTPS (IIS o Nginx).
+* La clave JWT es aleatoria por arranque: **reiniciar la API cierra todas las sesiones**.
+* No hay recuperación de contraseña por correo ni notificaciones de pago.
+* Los comprobantes se guardan en disco (`wwwroot/comprobantes`), no en la base; no se incluyen en `05_backup.sql`.
+* El bloqueo por intentos fallidos se guarda en memoria: se reinicia con la API y es por IP (equipos detrás del mismo router comparten contador).
+* No se puede quitar a un miembro de un Pasanaku en curso (rompería el orden de turnos).
+* Una clave JWT antigua quedó en el historial de Git; ya no se usa en ninguna configuración.
+* El paquete solo se publica para Windows x64; la API es multiplataforma pero no se ha probado en Linux.
+* La interfaz no tiene pruebas automatizadas; se prueba manualmente con el guion anterior.
+
+---
+
+## 8. Estructura del repositorio y documentación
 
 ```text
-PasanakuDigital/
+PR2-2026-PasanakuDigital/
 ├── README.md
-├── .gitignore
-├── LICENSE
-├── CONTRIBUTING.md
 ├── CHANGELOG.md
-├── SECURITY.md
-├── docs/
-│   ├── vision-y-alcance.md
-│   ├── requisitos.md
-│   ├── arquitectura.md
-│   ├── modelo-de-datos.md
-│   ├── manuales/
-│   │   └── guia-de-uso-y-pasanaku.md
-│   ├── planificacion/
-│   │   ├── planificacion.md
-│   │   └── seguimiento.md
-│   ├── diagramas/
-│   │   └── diagramas-arquitectura-y-bd.md
-│   └── equipo/
-│       ├── integrantes-y-roles.md
-│       └── acuerdos-de-trabajo.md
 ├── ENGINEERING_REVIEW.md
-├── database/
-│   ├── 01_schema.sql
-│   ├── 02_seed.sql
-│   ├── 03_migracion_v2.sql
-│   ├── 04_usuario_api.sql
-│   └── 05_backup.sql
-├── src/
-│   ├── PasanakuAPI/
-│   │   ├── PasanakuAPI.sln
-│   │   ├── PasanakuASPNET/      # Proyecto C# ASP.NET Core Web API
-│   │   └── PasanakuAPI.Tests/   # Pruebas unitarias (xUnit)
-│   └── PasanakuFrontend/        # Cliente Web (index.html, style.css, app.js, config.js)
-├── .github/
-│   ├── ISSUE_TEMPLATE/
-│   │   └── reporte-de-tarea-o-bug.md
-│   └── pull_request_template.md
+├── iniciar.ps1                  # Arranque local / red local (base de datos + API + página)
+├── .github/workflows/release.yml  # CI y publicación de Releases
+├── database/                    # 01_schema · 02_seed · 03_migracion_v2 · 04_usuario_api · 05_backup
+├── docs/                        # Visión, requisitos, arquitectura, modelo de datos, manuales, planificación
+│   └── releases/                # Notas de cada Release
+└── src/
+    ├── PasanakuAPI/
+    │   ├── PasanakuAPI.sln
+    │   ├── PasanakuASPNET/      # ASP.NET Core Web API
+    │   └── PasanakuAPI.Tests/   # Pruebas unitarias (xUnit)
+    └── PasanakuFrontend/        # index.html, style.css, app.js, config.js
 ```
 
-### Índice de Documentación Oficial (`docs/`)
 * [Visión y Alcance del Producto](docs/vision-y-alcance.md)
 * [Qué es el Pasanaku y Manual de Uso de la Plataforma](docs/manuales/guia-de-uso-y-pasanaku.md)
 * [Especificación de Requisitos (RF y RNF)](docs/requisitos.md)
 * [Arquitectura del Sistema y Decisiones Técnicas](docs/arquitectura.md)
 * [Modelo de Datos en 3FN y Diccionario SQL](docs/modelo-de-datos.md)
-* [Diagramas (Mermaid: Entidad-Relación, Secuencia y Componentes)](docs/diagramas/diagramas-arquitectura-y-bd.md)
+* [Diagramas (Mermaid)](docs/diagramas/diagramas-arquitectura-y-bd.md)
 * [Planificación, Hitos y Diagrama de Gantt](docs/planificacion/planificacion.md)
 * [Seguimiento del Proyecto](docs/planificacion/seguimiento.md)
+* [Engineering Review](ENGINEERING_REVIEW.md) · [Historial de cambios](CHANGELOG.md)
