@@ -1,6 +1,7 @@
 ﻿/* =====================================================================
    Pasanaku Digital — 01_schema.sql
    Crea la base de datos PasanakuDB y su esquema (v2).
+   Es repetible: si las tablas ya existen no las modifica ni borra datos.
    - Sin rutas fijas de archivos .mdf/.ldf: SQL Server usa las rutas
      por defecto de la instancia donde se ejecute.
    - AUTO_CLOSE OFF (recomendado en servidor).
@@ -30,6 +31,7 @@ USE [PasanakuDB];
 GO
 
 /* ---------- Usuarios ---------- */
+IF OBJECT_ID(N'dbo.Usuarios', N'U') IS NULL
 CREATE TABLE dbo.Usuarios (
     ID             INT IDENTITY(1,1) NOT NULL,
     Nombre         NVARCHAR(50)  NOT NULL,
@@ -46,6 +48,7 @@ CREATE TABLE dbo.Usuarios (
 GO
 
 /* ---------- Grupos ---------- */
+IF OBJECT_ID(N'dbo.Grupos', N'U') IS NULL
 CREATE TABLE dbo.Grupos (
     ID              INT IDENTITY(1,1) NOT NULL,
     Nombre          NVARCHAR(100) NOT NULL,
@@ -66,6 +69,7 @@ CREATE TABLE dbo.Grupos (
 GO
 
 /* ---------- Miembros_Grupo ---------- */
+IF OBJECT_ID(N'dbo.Miembros_Grupo', N'U') IS NULL
 CREATE TABLE dbo.Miembros_Grupo (
     ID_Grupo     INT         NOT NULL,
     ID_Usuario   INT         NOT NULL,
@@ -81,10 +85,12 @@ CREATE TABLE dbo.Miembros_Grupo (
 );
 GO
 
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Miembros_Grupo_Usuario' AND object_id = OBJECT_ID(N'dbo.Miembros_Grupo'))
 CREATE NONCLUSTERED INDEX IX_Miembros_Grupo_Usuario ON dbo.Miembros_Grupo (ID_Usuario);
 GO
 
 /* ---------- Pagos ---------- */
+IF OBJECT_ID(N'dbo.Pagos', N'U') IS NULL
 CREATE TABLE dbo.Pagos (
     ID                   INT IDENTITY(1,1) NOT NULL,
     ID_Grupo             INT            NOT NULL,
@@ -109,16 +115,18 @@ CREATE TABLE dbo.Pagos (
 GO
 
 -- Un solo pago VIGENTE por participante y ciclo (los anulados no cuentan)
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_Pagos_Vigente_Por_Ciclo' AND object_id = OBJECT_ID(N'dbo.Pagos'))
 CREATE UNIQUE NONCLUSTERED INDEX UX_Pagos_Vigente_Por_Ciclo
     ON dbo.Pagos (ID_Grupo, ID_Usuario, CicloCorrespondiente)
     WHERE Anulado = 0;
 GO
 
 -- Acelera el dashboard y la verificación de cierre de turno
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Pagos_Grupo_Ciclo' AND object_id = OBJECT_ID(N'dbo.Pagos'))
 CREATE NONCLUSTERED INDEX IX_Pagos_Grupo_Ciclo
     ON dbo.Pagos (ID_Grupo, CicloCorrespondiente)
     INCLUDE (ID_Usuario, Anulado);
 GO
 
-PRINT 'Esquema PasanakuDB v2 creado correctamente.';
+PRINT 'Esquema PasanakuDB v2 listo (creado o ya existente).';
 GO

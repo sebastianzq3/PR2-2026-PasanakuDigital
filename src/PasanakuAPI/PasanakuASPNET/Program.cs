@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 using PasanakuAPI.Repositories;
 using PasanakuAPI.Services;
@@ -101,9 +103,23 @@ namespace PasanakuAPI
             }
 
             app.UseForwardedHeaders();
-            app.UseHttpsRedirection();
 
-            // Sirve el frontend (si se copia a wwwroot) y los comprobantes en wwwroot/comprobantes
+            // En red local (run-lan.ps1) se usa solo HTTP: no redirigir a HTTPS.
+            if (!builder.Configuration.GetValue<bool>("SoloHttp"))
+                app.UseHttpsRedirection();
+
+            // Frontend: en la versión publicada está en wwwroot; al ejecutar desde el código
+            // se sirve directamente desde src/PasanakuFrontend. Así la API y la página comparten
+            // origen y cualquier equipo de la red local solo necesita abrir http://<ip>:5200
+            string frontendCodigo = Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, "..", "..", "PasanakuFrontend"));
+            if (!File.Exists(Path.Combine(builder.Environment.ContentRootPath, "wwwroot", "index.html")) && Directory.Exists(frontendCodigo))
+            {
+                var proveedor = new PhysicalFileProvider(frontendCodigo);
+                app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = proveedor });
+                app.UseStaticFiles(new StaticFileOptions { FileProvider = proveedor });
+            }
+
+            // wwwroot: frontend publicado y comprobantes subidos (wwwroot/comprobantes)
             app.UseDefaultFiles();
             app.UseStaticFiles();
 
@@ -113,6 +129,22 @@ namespace PasanakuAPI
             app.UseAuthorization();
 
             app.MapControllers();
+
+            // Comprobación rápida para QA: la API responde y llega a SQL Server
+            app.MapGet("/api/salud", async (IConfiguration config) =>
+            {
+                string version = typeof(Program).Assembly.GetName().Version?.ToString(3) ?? "?";
+                try
+                {
+                    await using var conn = new SqlConnection(config.GetConnectionString("SqlServerConnection"));
+                    await conn.OpenAsync();
+                    return Results.Ok(new { estado = "ok", version, baseDeDatos = "conectada" });
+                }
+                catch (Exception ex)
+                {
+                    return Results.Json(new { estado = "error", version, baseDeDatos = ex.Message }, statusCode: 503);
+                }
+            }).AllowAnonymous();
 
             app.Run();
         }

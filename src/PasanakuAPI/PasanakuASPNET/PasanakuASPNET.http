@@ -1,6 +1,11 @@
-@PasanakuASPNET_HostAddress = http://localhost:5200
+@Host = http://localhost:5200
 
-GET {{PasanakuASPNET_HostAddress}}/weatherforecast/
+### Estado de la API (sin autenticación)
+GET {{Host}}/api/salud
 Accept: application/json
 
-###
+### Inicio de sesión con un usuario de prueba
+POST {{Host}}/api/auth/login
+Content-Type: application/json
+
+{ "correo": "valeria@pasanaku.bo", "password": "123456" }
