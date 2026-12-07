@@ -1,0 +1,21 @@
+# Compilación de .NET / Visual Studio
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+TestResults/
+publish/
+dist/
+
+# Archivos subidos por los usuarios (comprobantes)
+src/PasanakuAPI/PasanakuASPNET/wwwroot/comprobantes/
+
+# Secretos locales
+*.env
+appsettings.Local.json
+
+# Sistema operativo / editores
+Thumbs.db
+.DS_Store
+.vscode/
