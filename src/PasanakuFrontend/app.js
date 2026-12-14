@@ -9,6 +9,7 @@ let usuariosDisponibles = [];
 let turnosSeleccionados = [];
 let intervaloBloqueoLogin = null;
 let sorteoEnCurso = false;
+let telegramConfigurado = false; // el servidor tiene un bot de Telegram activo
 
 document.addEventListener("DOMContentLoaded", () => {
     verificarSesion();
@@ -123,7 +124,7 @@ function iniciarTemporizadorBloqueo(mensajeBase, segundosIniciales) {
         const min = Math.floor(restantes / 60);
         const seg = restantes % 60;
         const formatoTiempo = `${min}m ${seg < 10 ? "0" : ""}${seg}s`;
-        alertaLogin.textContent = `🔒 ${mensajeBase} Tiempo de espera restante: ${formatoTiempo}.`;
+        alertaLogin.textContent = `${mensajeBase} Podrás intentarlo de nuevo en ${formatoTiempo}.`;
         alertaLogin.classList.remove("oculto");
     };
 
@@ -152,6 +153,11 @@ function cerrarSesion() {
 // 2. CARGA DE GRUPOS Y DASHBOARD
 // ==========================================
 async function inicializarDashboard() {
+    try {
+        telegramConfigurado = !!(await apiJson("/Telegram/estado")).configurado;
+    } catch {
+        telegramConfigurado = false;
+    }
     await cargarListaDeGrupos();
     await cargarDashboard();
 }
@@ -165,7 +171,7 @@ async function cargarListaDeGrupos() {
         grupos.forEach(g => {
             const option = document.createElement("option");
             option.value = g.idGrupo;
-            option.textContent = `${g.nombre} (Bs. ${g.montoCuota} - ${g.estado})`;
+            option.textContent = `${g.nombre} · ${bs(g.montoCuota)}${g.estado === "Activo" ? "" : ` (${g.estado.toLowerCase()})`}`;
             selector.appendChild(option);
         });
 
@@ -208,101 +214,213 @@ async function cargarDashboard() {
     }
 }
 
+// ---------- Formato y utilidades de presentación ----------
+const formatoBs = new Intl.NumberFormat("es-BO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function bs(monto) {
+    return `Bs ${formatoBs.format(Number(monto) || 0)}`;
+}
+
+function icono(nombre) {
+    return `<svg class="ico" aria-hidden="true"><use href="#i-${nombre}"/></svg>`;
+}
+
+function iniciales(nombre) {
+    const partes = String(nombre || "?").trim().split(/\s+/);
+    return ((partes[0]?.[0] || "") + (partes.length > 1 ? partes[partes.length - 1][0] : "")).toUpperCase();
+}
+
+// Color estable por persona, tomado de la paleta del textil
+const COLORES_AVATAR = ["#a3322a", "#2e6a4e", "#7a5513", "#3d4f7a", "#6b3a5e", "#1f5f66", "#8a4b1c", "#4b4439"];
+function colorAvatar(id) {
+    return COLORES_AVATAR[Math.abs(Number(id) || 0) % COLORES_AVATAR.length];
+}
+
+// Fecha límite de pago del ciclo (misma regla que los avisos de Telegram en el servidor):
+// el ciclo 1 vence en la fecha de inicio y cada ciclo siguiente 7, 14 días o un mes después.
+function fechaVencimiento(fechaInicioIso, frecuencia, ciclo) {
+    const [a, m, d] = String(fechaInicioIso || "").slice(0, 10).split("-").map(Number);
+    if (!a || !m || !d) return null;
+    const pasos = Math.max(0, ciclo - 1);
+    if (frecuencia === "Mensual") {
+        const ultimoDia = new Date(a, m - 1 + pasos + 1, 0).getDate();
+        return new Date(a, m - 1 + pasos, Math.min(d, ultimoDia));
+    }
+    return new Date(a, m - 1, d + (frecuencia === "Quincenal" ? 14 : 7) * pasos);
+}
+
+function diasHasta(fecha) {
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+    return Math.round((fecha - hoy) / 86400000);
+}
+
+function fechaLarga(fecha) {
+    return fecha.toLocaleDateString("es-BO", { weekday: "short", day: "numeric", month: "short" });
+}
+
+function textoPlazo(dias) {
+    if (dias < 0) return `atrasada ${-dias} ${dias === -1 ? "día" : "días"}`;
+    if (dias === 0) return "vence hoy";
+    if (dias === 1) return "vence mañana";
+    return `vence en ${dias} días`;
+}
+
 function renderizarDashboard(data) {
     dashboardActual = data;
     montoCuotaActual = data.montoCuota;
     const activo = data.estadoGrupo === "Activo";
 
     document.getElementById("nombreGrupo").textContent = data.nombreGrupo;
-    document.getElementById("frecuenciaGrupo").textContent = `Pasanaku ${data.frecuencia}`;
+    document.getElementById("frecuenciaGrupo").textContent = `Pasanaku ${data.frecuencia.toLowerCase()}`;
     document.getElementById("fechaInicio").textContent = data.fechaInicio;
     document.getElementById("nombreOrganizador").textContent =
-        data.esOrganizador ? "Tú" : (data.nombreOrganizador || "Sin asignar");
-    document.getElementById("estadoGrupo").textContent = data.estadoGrupo;
+        data.esOrganizador ? "tú" : (data.nombreOrganizador || "sin asignar");
+    const pill = document.getElementById("estadoGrupo");
+    pill.textContent = data.estadoGrupo;
+    pill.dataset.estado = data.estadoGrupo;
     document.getElementById("accionesOrganizador").classList.toggle("oculto", !(data.esOrganizador && activo));
 
-    document.getElementById("cicloActual").textContent = `Turno #${data.cicloActual} de ${data.totalMiembros}`;
-    document.getElementById("montoCuota").textContent = `Bs. ${data.montoCuota.toFixed(2)}`;
-    document.getElementById("pozoTotal").textContent = `Bs. ${data.pozoTotal.toFixed(2)}`;
-    document.getElementById("progresoRecaudacion").textContent =
-        `Recaudado en este turno: Bs. ${data.montoRecaudadoCiclo.toFixed(2)}`;
+    document.getElementById("cicloActual").textContent = `Turno ${data.cicloActual} de ${data.totalMiembros}`;
+    document.getElementById("montoCuota").textContent = bs(data.montoCuota);
+    document.getElementById("pozoTotal").textContent = bs(data.pozoTotal);
+    document.getElementById("progresoRecaudacion").innerHTML =
+        `Recaudado: <strong>${bs(data.montoRecaudadoCiclo)}</strong> de ${bs(data.pozoTotal)}`;
 
-    const btnAvanzar = document.getElementById("btnAvanzarTurno");
+    const vence = activo ? fechaVencimiento(data.fechaInicioIso, data.frecuencia, data.cicloActual) : null;
+    const diasVence = vence ? diasHasta(vence) : null;
+    const elFecha = document.getElementById("fechaLimite");
+    elFecha.innerHTML = vence
+        ? `${escaparHtml(fechaLarga(vence))}<span class="cifra-nota"> · ${
+              diasVence < 0 ? `hace ${-diasVence} d` : diasVence === 0 ? "hoy" : diasVence === 1 ? "mañana" : `en ${diasVence} días`}</span>`
+        : "—";
+
+    const receptorEsYo = data.receptorActual && data.receptorActual.idUsuario === data.idUsuarioSesion;
     if (data.estadoGrupo === "Finalizado") {
-        document.getElementById("nombreReceptor").textContent = "¡Pasanaku Completado!";
+        document.getElementById("nombreReceptor").textContent = "Pasanaku completado";
         document.getElementById("detalleReceptor").textContent = "Todos los participantes recibieron su pozo.";
     } else if (data.estadoGrupo === "Cancelado") {
-        document.getElementById("nombreReceptor").textContent = "Pasanaku Cancelado";
-        document.getElementById("detalleReceptor").textContent = "El organizador canceló este Pasanaku. El historial se conserva.";
+        document.getElementById("nombreReceptor").textContent = "Pasanaku cancelado";
+        document.getElementById("detalleReceptor").textContent = "El organizador lo canceló. El historial de pagos se conserva.";
     } else if (data.receptorActual) {
-        document.getElementById("nombreReceptor").textContent = data.receptorActual.nombreCompleto;
-        document.getElementById("detalleReceptor").textContent =
-            `Teléfono: ${data.receptorActual.telefono} | Recibe el Pozo en el Turno #${data.receptorActual.turnoCobro}`;
+        document.getElementById("nombreReceptor").textContent =
+            receptorEsYo ? `${data.receptorActual.nombreCompleto} (tú)` : data.receptorActual.nombreCompleto;
+        document.getElementById("detalleReceptor").innerHTML =
+            `Recibe <strong>${bs(data.pozoTotal)}</strong> al cerrar el turno · Cel. ${escaparHtml(data.receptorActual.telefono)}`;
     }
 
     const pagadosCount = data.miembros.filter(m => m.pagoCicloActual).length;
     const porcentaje = data.totalMiembros > 0 ? (pagadosCount / data.totalMiembros) * 100 : 0;
-    document.getElementById("barraProgreso").style.width = `${porcentaje}%`;
-    document.getElementById("contadorPagos").textContent = `${pagadosCount}/${data.totalMiembros} Pagados`;
+    const barra = document.getElementById("barraProgreso");
+    barra.style.width = `${porcentaje}%`;
+    barra.classList.toggle("completo", pagadosCount === data.totalMiembros && data.totalMiembros > 0);
+    document.getElementById("contadorPagos").textContent = `${pagadosCount} de ${data.totalMiembros} pagaron`;
 
-    // Solo el organizador entrega el pozo y cierra el turno
-    btnAvanzar.classList.toggle("oculto", !data.esOrganizador);
+    // Solo el organizador entrega el pozo, cierra el turno y envía recordatorios
+    const btnAvanzar = document.getElementById("btnAvanzarTurno");
+    btnAvanzar.classList.toggle("oculto", !data.esOrganizador || !activo);
     btnAvanzar.disabled = (pagadosCount < data.totalMiembros) || !activo;
+    btnAvanzar.title = btnAvanzar.disabled ? "Se habilita cuando todos pagaron la cuota del turno." : "";
+    document.getElementById("btnRecordarTelegram").classList.toggle(
+        "oculto", !(telegramConfigurado && data.esOrganizador && activo && pagadosCount < data.totalMiembros));
+
+    renderizarMiCuota(data, activo, vence, diasVence, receptorEsYo);
+    renderizarLineaTurnos(data, activo);
 
     const contenedor = document.getElementById("listaMiembros");
     contenedor.innerHTML = "";
 
-    data.miembros.forEach(miembro => {
+    const ordenados = [...data.miembros].sort((a, b) => a.turnoCobro - b.turnoCobro);
+    ordenados.forEach(miembro => {
         const esTurnoActual = miembro.turnoCobro === data.cicloActual && activo;
+        const esYo = miembro.idUsuario === data.idUsuarioSesion;
         // El organizador registra cualquier pago; cada participante solo el suyo
-        const puedePagar = data.esOrganizador || miembro.idUsuario === data.idUsuarioSesion;
+        const puedePagar = data.esOrganizador || esYo;
         const card = document.createElement("article");
-        card.className = `card miembro-card ${esTurnoActual ? "es-receptor" : ""}`;
+        card.className = `miembro ${esTurnoActual ? "es-receptor" : ""}`;
 
         const nombreHtml = escaparHtml(miembro.nombreCompleto);
         const nombreAtributo = escaparHtml(JSON.stringify(miembro.nombreCompleto));
         const urlAtributo = escaparHtml(JSON.stringify(miembro.comprobanteUrl || ""));
-        const botonComprobante = (miembro.pagoCicloActual && miembro.comprobanteUrl)
-            ? `<button class="btn-comprobante" onclick="verComprobante(${urlAtributo}, ${nombreAtributo})">
-                   📎 Ver Comprobante
-               </button>`
-            : "";
 
-        let textoBoton = `Registrar Pago (Bs. ${data.montoCuota})`;
-        if (miembro.pagoCicloActual) textoBoton = "✓ Aporte Registrado";
-        else if (!puedePagar) textoBoton = "Pago pendiente";
+        const chipPago = miembro.pagoCicloActual
+            ? `<span class="chip chip-ok">${icono("check")}Pagó</span>`
+            : `<span class="chip chip-pendiente">${icono("clock")}Pendiente</span>`;
+        const chipCobro = esTurnoActual
+            ? `<span class="chip chip-oro">${icono("gift")}Cobra este turno</span>`
+            : miembro.estadoCobro === "Cobrado" ? `<span class="chip">Ya cobró</span>` : "";
+
+        let accion;
+        if (miembro.pagoCicloActual) {
+            accion = miembro.comprobanteUrl
+                ? `<button class="btn btn-secundario btn-chico" onclick="verComprobante(${urlAtributo}, ${nombreAtributo})">${icono("clip")}Ver comprobante</button>`
+                : `<span class="btn btn-ok btn-chico" aria-disabled="true">${icono("check")}Aporte registrado</span>`;
+        } else if (activo && puedePagar) {
+            accion = `<button class="btn btn-primario btn-chico" onclick="abrirModalPago(${miembro.idUsuario}, ${nombreAtributo})">
+                          Registrar pago · ${bs(data.montoCuota)}</button>`;
+        } else {
+            accion = `<span class="btn btn-texto btn-chico" aria-disabled="true">${activo ? "Esperando su pago" : "Sin pagos pendientes"}</span>`;
+        }
 
         card.innerHTML = `
-            <div>
-                <div class="miembro-top">
-                    <span class="turno-numero">Turno #${miembro.turnoCobro}</span>
-                    <span class="estado-pago-badge ${miembro.pagoCicloActual ? 'pagado' : 'pendiente'}">
-                        ${miembro.pagoCicloActual ? 'Cuota Pagada' : 'Pago Pendiente'}
-                    </span>
+            <div class="miembro-top">
+                <span class="avatar" style="--av:${colorAvatar(miembro.idUsuario)}" aria-hidden="true">${escaparHtml(iniciales(miembro.nombreCompleto))}</span>
+                <div>
+                    <div class="miembro-nombre">${nombreHtml}</div>
+                    <div class="miembro-sub">Turno ${miembro.turnoCobro} · Cel. ${escaparHtml(miembro.telefono)}</div>
                 </div>
-                <h4 style="margin-top: 0.75rem; font-size: 1.08rem;">
-                    ${nombreHtml} ${esTurnoActual ? '★' : ''}
-                </h4>
-                <p style="font-size: 0.85rem; color: #475569;">Tel: ${escaparHtml(miembro.telefono)}</p>
-                <p style="font-size: 0.8rem; color: #64748b; margin-top: 0.25rem;">
-                    Estado de pozo: <strong>${escaparHtml(miembro.estadoCobro)}</strong>
-                </p>
-                ${miembro.fechaPagoCicloActual
-                    ? `<p style="font-size: 0.75rem; color: #059669; margin-top: 0.25rem;">Pagado el: ${escaparHtml(miembro.fechaPagoCicloActual)}</p>`
-                    : ''}
             </div>
-            <div>
-                <button
-                    class="btn-pagar"
-                    ${miembro.pagoCicloActual || !activo || !puedePagar ? "disabled" : ""}
-                    onclick="abrirModalPago(${miembro.idUsuario}, ${nombreAtributo})">
-                    ${textoBoton}
-                </button>
-                ${botonComprobante}
+            <div class="miembro-chips">
+                ${esYo ? `<span class="chip chip-tu">Tú</span>` : ""}${chipPago}${chipCobro}
             </div>
+            ${miembro.fechaPagoCicloActual ? `<p class="miembro-fecha">Pagado el ${escaparHtml(miembro.fechaPagoCicloActual)}</p>` : ""}
+            <div class="miembro-acciones">${accion}</div>
         `;
         contenedor.appendChild(card);
     });
+}
+
+// Aviso personal: lo primero que ve cada participante es si le toca pagar
+function renderizarMiCuota(data, activo, vence, diasVence, receptorEsYo) {
+    const aviso = document.getElementById("miCuotaAviso");
+    const yo = data.miembros.find(m => m.idUsuario === data.idUsuarioSesion);
+    if (!activo || !yo) {
+        aviso.classList.add("oculto");
+        return;
+    }
+
+    const extraCobro = receptorEsYo ? ` Este turno <strong>cobras tú</strong>: ${bs(data.pozoTotal)}.` : "";
+    aviso.classList.remove("oculto", "al-dia", "atrasada");
+
+    if (yo.pagoCicloActual) {
+        aviso.classList.add("al-dia");
+        aviso.innerHTML = `${icono("check")}<p class="mi-cuota-texto"><strong>Estás al día.</strong> Ya pagaste tu cuota del turno ${data.cicloActual}.${extraCobro}</p>`;
+        return;
+    }
+
+    if (diasVence !== null && diasVence < 0) aviso.classList.add("atrasada");
+    const plazo = vence ? ` — <strong>${textoPlazo(diasVence)}</strong> (${escaparHtml(fechaLarga(vence))})` : "";
+    const nombreAtributo = escaparHtml(JSON.stringify(yo.nombreCompleto));
+    aviso.innerHTML = `
+        ${icono(diasVence !== null && diasVence < 0 ? "alert" : "clock")}
+        <p class="mi-cuota-texto">Te toca pagar <strong>${bs(data.montoCuota)}</strong>${plazo}.${extraCobro}</p>
+        <button class="btn btn-primario btn-chico" onclick="abrirModalPago(${yo.idUsuario}, ${nombreAtributo})">Registrar mi pago</button>`;
+}
+
+// Orden de cobro: quién ya cobró, quién cobra ahora y quién sigue
+function renderizarLineaTurnos(data, activo) {
+    const lista = document.getElementById("lineaTurnos");
+    const ordenados = [...data.miembros].sort((a, b) => a.turnoCobro - b.turnoCobro);
+    lista.innerHTML = ordenados.map(m => {
+        const cobrado = m.estadoCobro === "Cobrado";
+        const actual = activo && m.turnoCobro === data.cicloActual;
+        const clase = [cobrado ? "cobrado" : "", actual ? "actual" : "", m.idUsuario === data.idUsuarioSesion ? "es-yo" : ""].join(" ");
+        const estado = cobrado ? "Ya cobró" : actual ? "Cobra ahora" : "Por cobrar";
+        return `<li class="${clase}">
+                    <span class="lt-rombo">${m.turnoCobro}</span>
+                    <span class="lt-nombre">${escaparHtml(m.nombreCompleto)}</span>
+                    <span class="lt-estado">${estado}</span>
+                </li>`;
+    }).join("");
 }
 
 // ==========================================
@@ -312,7 +430,7 @@ function abrirModalPago(idUsuario, nombreCompleto) {
     document.getElementById("formRegistrarPago").reset();
     document.getElementById("pagoIdUsuario").value = idUsuario;
     document.getElementById("pagoInfoParticipante").textContent =
-        `Participante: ${nombreCompleto} | Monto de cuota: Bs. ${montoCuotaActual.toFixed(2)}`;
+        `${nombreCompleto} · cuota del turno ${dashboardActual ? dashboardActual.cicloActual : ""}: ${bs(montoCuotaActual)}`;
 
     document.getElementById("previewComprobanteBox").classList.add("oculto");
     document.getElementById("previewImagen").classList.add("oculto");
@@ -344,7 +462,7 @@ function previsualizarComprobante(event) {
         reader.readAsDataURL(archivo);
     } else {
         img.classList.add("oculto");
-        pdfBadge.textContent = `📄 PDF seleccionado: ${archivo.name}`;
+        pdfBadge.textContent = `PDF seleccionado: ${archivo.name}`;
         pdfBadge.classList.remove("oculto");
     }
 }
@@ -368,7 +486,7 @@ async function confirmarPagoConComprobante(event) {
 
     const btn = document.getElementById("btnConfirmarPago");
     btn.disabled = true;
-    btn.textContent = "Subiendo comprobante...";
+    btn.textContent = "Subiendo comprobante…";
 
     try {
         // IMPORTANTE: No definir Content-Type manualmente al usar FormData
@@ -388,7 +506,7 @@ async function confirmarPagoConComprobante(event) {
         mostrarAlerta(error.message, true);
     } finally {
         btn.disabled = false;
-        btn.textContent = "Confirmar Pago";
+        btn.textContent = "Confirmar pago";
     }
 }
 
@@ -522,7 +640,7 @@ function renderizarListaTurnos() {
     btnSortear.disabled = turnosSeleccionados.length < 2 || sorteoEnCurso;
 
     if (turnosSeleccionados.length === 0) {
-        ul.innerHTML = `<li class="turno-item" style="color:#64748b;">Aún no has asignado participantes a los turnos.</li>`;
+        ul.innerHTML = `<li class="turno-item turno-vacio">Agrega al menos 2 participantes para sortear los turnos.</li>`;
         return;
     }
 
@@ -530,7 +648,7 @@ function renderizarListaTurnos() {
         const li = document.createElement("li");
         li.className = "turno-item";
         li.innerHTML = `
-            <span><strong>Turno #${index + 1}:</strong> ${escaparHtml(u.nombreCompleto)}</span>
+            <span><span class="turno-item-num">${index + 1}</span>${escaparHtml(u.nombreCompleto)}</span>
             <button type="button" class="btn-quitar" onclick="quitarParticipanteDeTurno(${u.idUsuario})">Quitar</button>
         `;
         ul.appendChild(li);
@@ -557,7 +675,7 @@ function sortearTurnosAleatoriamente() {
     btnSortear.disabled = true;
     btnGuardar.disabled = true;
     ul.classList.add("sorteando");
-    estadoSorteo.textContent = "🎲 Sorteando turnos de forma aleatoria...";
+    estadoSorteo.textContent = "Sorteando turnos al azar…";
     estadoSorteo.classList.remove("oculto");
 
     let iteraciones = 0;
@@ -574,7 +692,7 @@ function sortearTurnosAleatoriamente() {
             ul.classList.remove("sorteando");
             btnSortear.disabled = false;
             btnGuardar.disabled = false;
-            estadoSorteo.textContent = "✓ ¡Sorteo finalizado! Este es el nuevo orden oficial de cobro.";
+            estadoSorteo.textContent = "Listo: este es el orden oficial de cobro.";
             renderizarListaTurnos();
         }
     }, 90);
@@ -635,8 +753,9 @@ async function abrirModalPerfil() {
         document.getElementById("perfilApellido").value = perfil.apellido;
         document.getElementById("perfilTelefono").value = perfil.telefono;
         document.getElementById("perfilInfo").textContent =
-            `Correo: ${perfil.correo} | Registrado: ${perfil.fechaRegistro}`;
+            `${perfil.correo} · cuenta creada el ${perfil.fechaRegistro}`;
         document.getElementById("modalPerfil").classList.remove("oculto");
+        cargarEstadoTelegram();
     } catch (error) {
         mostrarAlerta(error.message, true);
     }
@@ -709,8 +828,8 @@ function abrirModalEditarGrupo() {
     const bloqueado = d.tienePagosVigentes || d.cicloActual > 1;
     ["edtMonto", "edtFrecuencia", "edtFecha"].forEach(id => document.getElementById(id).disabled = bloqueado);
     document.getElementById("editarGrupoAviso").textContent = bloqueado
-        ? "Este Pasanaku ya tiene pagos registrados: solo puedes cambiar el nombre."
-        : "Aún no hay pagos registrados: puedes cambiar todos los datos.";
+        ? "Ya hay pagos registrados, así que solo puedes cambiar el nombre."
+        : "Aún no hay pagos: puedes cambiar todos los datos.";
 
     document.getElementById("modalEditarGrupo").classList.remove("oculto");
 }
@@ -771,7 +890,7 @@ function renderizarHistorial(pagos) {
     const puedeAnular = d && d.esOrganizador && d.estadoGrupo === "Activo";
 
     if (pagos.length === 0) {
-        cuerpo.innerHTML = `<tr><td colspan="7" class="tabla-vacia">Aún no hay pagos registrados.</td></tr>`;
+        cuerpo.innerHTML = `<tr><td colspan="7" class="tabla-vacia">Todavía no hay pagos registrados en este pasanaku.</td></tr>`;
         return;
     }
 
@@ -784,9 +903,9 @@ function renderizarHistorial(pagos) {
 
         return `
             <tr class="${p.anulado ? "fila-anulada" : ""}">
-                <td>#${p.ciclo}</td>
+                <td>${p.ciclo}</td>
                 <td>${escaparHtml(p.nombreCompleto)}</td>
-                <td>Bs. ${p.monto.toFixed(2)}</td>
+                <td class="num">${bs(p.monto)}</td>
                 <td>${escaparHtml(p.fechaPago)}</td>
                 <td>${escaparHtml(p.registradoPor || "—")}</td>
                 <td>${estado}</td>
@@ -813,11 +932,100 @@ async function anularPago(idPago) {
     }
 }
 
+let temporizadorAlerta = null;
 function mostrarAlerta(mensaje, esError = false) {
     const alerta = document.getElementById("alertaMensaje");
     alerta.textContent = mensaje;
     alerta.className = `alerta ${esError ? "error" : ""}`;
-    setTimeout(() => {
-        alerta.classList.add("oculto");
-    }, 4500);
+    alerta.setAttribute("role", esError ? "alert" : "status");
+    clearTimeout(temporizadorAlerta);
+    temporizadorAlerta = setTimeout(() => alerta.classList.add("oculto"), esError ? 7000 : 4500);
+}
+
+// Cerrar ventanas con Escape o clic fuera del cuadro
+document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && !sorteoEnCurso) cerrarModales();
+});
+document.addEventListener("mousedown", e => {
+    if (e.target.classList && e.target.classList.contains("modal-fondo") && !sorteoEnCurso) cerrarModales();
+});
+
+// ==========================================
+// 8. AVISOS POR TELEGRAM
+// ==========================================
+async function cargarEstadoTelegram() {
+    const estado = document.getElementById("telegramEstado");
+    const btnConectar = document.getElementById("btnTelegramConectar");
+    const btnComprobar = document.getElementById("btnTelegramComprobar");
+    const btnDesconectar = document.getElementById("btnTelegramDesconectar");
+    const enlaceBox = document.getElementById("telegramEnlaceBox");
+    [btnConectar, btnComprobar, btnDesconectar].forEach(b => b.classList.add("oculto"));
+
+    try {
+        const info = await apiJson("/Telegram/estado");
+        if (!info.configurado) {
+            estado.innerHTML = "El servidor todavía no tiene un bot configurado. Pide al administrador que lo active.";
+            enlaceBox.classList.add("oculto");
+            return;
+        }
+        if (info.vinculado) {
+            estado.innerHTML = `<strong>Conectado.</strong> Te avisaremos cuando te toque pagar${info.botUsername ? ` desde <strong>@${escaparHtml(info.botUsername)}</strong>` : ""}.`;
+            enlaceBox.classList.add("oculto");
+            btnDesconectar.classList.remove("oculto");
+        } else {
+            estado.innerHTML = "Recibe un mensaje cuando empiece tu turno de pago, un día antes del vencimiento y si te atrasas.";
+            btnConectar.classList.remove("oculto");
+            if (!enlaceBox.classList.contains("oculto")) btnComprobar.classList.remove("oculto");
+        }
+    } catch (error) {
+        estado.textContent = "No se pudo consultar el estado de Telegram.";
+    }
+}
+
+async function vincularTelegram() {
+    const btn = document.getElementById("btnTelegramConectar");
+    btn.disabled = true;
+    try {
+        const v = await apiJson("/Telegram/vincular", { method: "POST" });
+        const enlace = document.getElementById("telegramEnlace");
+        enlace.classList.toggle("oculto", !v.enlace);
+        if (v.enlace) {
+            enlace.href = v.enlace;
+            enlace.textContent = v.botUsername ? `Abrir @${v.botUsername}` : "Abrir Telegram";
+            window.open(v.enlace, "_blank", "noopener");
+        }
+        document.getElementById("telegramCodigo").textContent = `/start ${v.codigo}`;
+        document.getElementById("telegramEnlaceBox").classList.remove("oculto");
+        document.getElementById("btnTelegramComprobar").classList.remove("oculto");
+        btn.classList.add("oculto");
+    } catch (error) {
+        mostrarAlerta(error.message, true);
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+async function desvincularTelegram() {
+    if (!confirm("¿Dejar de recibir avisos de pago por Telegram?")) return;
+    try {
+        const r = await apiJson("/Telegram/vincular", { method: "DELETE" });
+        mostrarAlerta(r.mensaje, false);
+        await cargarEstadoTelegram();
+    } catch (error) {
+        mostrarAlerta(error.message, true);
+    }
+}
+
+async function enviarRecordatoriosTelegram() {
+    if (!idGrupoActivo) return;
+    const btn = document.getElementById("btnRecordarTelegram");
+    btn.disabled = true;
+    try {
+        const r = await apiJson(`/Telegram/grupo/${idGrupoActivo}/recordatorios`, { method: "POST" });
+        mostrarAlerta(r.mensaje, r.enviados === 0 && r.sinTelegram > 0);
+    } catch (error) {
+        mostrarAlerta(error.message, true);
+    } finally {
+        btn.disabled = false;
+    }
 }

@@ -49,6 +49,7 @@ En los pasanakus tradicionales gestionados de forma informal suelen presentarse:
 * **Historial y anulación de pagos:** el organizador anula un pago erróneo del turno en curso indicando el motivo.
 * **Perfil de usuario:** editar datos, cambiar contraseña y dar de baja la cuenta.
 * **Comprobantes:** adjuntar imagen o PDF (`.jpg`, `.png`, `.pdf`) al registrar un pago.
+* **Avisos por Telegram:** cada participante conecta su cuenta desde *Mi perfil* y recibe un mensaje cuando empieza su turno de pago, un día antes del vencimiento, el día que vence y si se atrasa (una sola vez por turno). El organizador puede enviar un recordatorio inmediato a quienes deben la cuota.
 * **Ejecución en red local:** un solo equipo ejecuta la API y la página; el resto entra desde el navegador con `http://<IP>:5200`.
 * **Entrega de Pozo y Avance Automático de Turno:** Bloqueo preventivo que solo habilita el cierre de turno cuando el 100% de los miembros ha pagado su cuota, avanzando al siguiente ciclo o finalizando el Pasanaku mediante transacciones ACID.
 
@@ -133,7 +134,7 @@ El grupo demo es **semanal, cuota Bs. 500, 5 miembros, turno 3 en curso**. Tambi
 ```powershell
 dotnet test src/PasanakuAPI/PasanakuAPI.sln
 ```
-24 pruebas unitarias (xUnit). GitHub Actions las ejecuta en cada push.
+36 pruebas unitarias (xUnit). GitHub Actions las ejecuta en cada push.
 
 ### Otros scripts de base de datos
 | Situación | Script |
@@ -141,6 +142,16 @@ dotnet test src/PasanakuAPI/PasanakuAPI.sln
 | Base de la versión 1 (contraseñas en texto plano) | `database/03_migracion_v2.sql` (conserva los datos) |
 | Servidor: usuario SQL de mínimo privilegio | `database/04_usuario_api.sql` |
 | Copias de seguridad | `database/05_backup.sql` |
+| Avisos por Telegram (base existente) | `database/06_telegram.sql` (idempotente; `iniciar.ps1 -InicializarBD` ya lo ejecuta) |
+
+### Avisos por Telegram (opcional)
+1. En Telegram, habla con **@BotFather**, envía `/newbot` y copia el token.
+2. Configura el token **fuera del repositorio**:
+   * Desde el código: `dotnet user-secrets set "Telegram:BotToken" "<token>"` dentro de `src/PasanakuAPI/PasanakuASPNET`.
+   * Con el script: `.\iniciar.ps1 -TelegramToken "<token>"` (o la variable de entorno `Telegram__BotToken`).
+3. Cada participante abre **Mi perfil → Conectar Telegram** y pulsa *Iniciar* en el bot. Comandos del bot: `/pendientes`, `/desvincular`.
+
+La fecha límite de cada turno es la fecha de inicio más 1 semana, 2 semanas o 1 mes por turno según la frecuencia. Los avisos automáticos se envían entre las 8:00 y las 21:00 (sección `Telegram` de `appsettings.json`). Sin token la aplicación funciona igual y los avisos quedan desactivados.
 
 ### Roles y permisos
 * **Organizador** (quien crea el Pasanaku): edita o cancela el grupo, registra el pago de cualquier miembro, anula pagos erróneos del turno en curso y entrega el pozo.

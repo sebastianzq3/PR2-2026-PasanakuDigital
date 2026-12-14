@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authentication.JwtBearer;
+﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
@@ -35,6 +35,18 @@ namespace PasanakuAPI
                 });
 
             builder.Services.AddScoped<IPasanakuRepository, PasanakuRepository>();
+
+            // ------------------------------------------------------------------
+            // Alertas por Telegram (opcionales). El token NO está en el repositorio:
+            //   Local:    dotnet user-secrets set "Telegram:BotToken" "<token de @BotFather>"
+            //   Servidor: variable de entorno Telegram__BotToken
+            // El HttpClient va sin loggers: la URL de la Bot API contiene el token.
+            // ------------------------------------------------------------------
+            builder.Services.Configure<Models.TelegramOpciones>(builder.Configuration.GetSection("Telegram"));
+            builder.Services.AddScoped<ITelegramRepository, TelegramRepository>();
+            builder.Services.AddHttpClient(TelegramBotClient.NombreCliente, c => c.Timeout = TimeSpan.FromSeconds(60)).RemoveAllLoggers();
+            builder.Services.AddSingleton<TelegramBotClient>();
+            builder.Services.AddHostedService<TelegramWorker>();
 
             // Servicio Singleton Anti-Bots (Baneo temporal de IP en memoria)
             builder.Services.AddSingleton<IpRateLimitService>();

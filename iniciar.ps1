@@ -19,7 +19,10 @@ param(
     [string]$Instancia = ".\SQLEXPRESS",
     [int]$Puerto = 5200,
     [switch]$InicializarBD,
-    [string]$CadenaConexion
+    [string]$CadenaConexion,
+    # Alertas por Telegram (opcional). Token del bot creado con @BotFather.
+    # También puede venir de la variable de entorno Telegram__BotToken.
+    [string]$TelegramToken
 )
 
 $ErrorActionPreference = "Stop"
@@ -34,7 +37,7 @@ if ($InicializarBD) {
     if (-not (Get-Command sqlcmd -ErrorAction SilentlyContinue)) {
         throw "No se encontró 'sqlcmd'. Instala las herramientas de SQL Server o ejecuta database\01_schema.sql y database\02_seed.sql desde SSMS."
     }
-    foreach ($script in "01_schema.sql", "02_seed.sql") {
+    foreach ($script in "01_schema.sql", "02_seed.sql", "06_telegram.sql") {
         Write-Host "Ejecutando database\$script en $Instancia..." -ForegroundColor Cyan
         & sqlcmd -S $Instancia -E -C -b -i (Join-Path $raiz "database\$script")
         if ($LASTEXITCODE -ne 0) { throw "Falló database\$script (código $LASTEXITCODE)." }
@@ -51,6 +54,7 @@ $env:ConnectionStrings__SqlServerConnection = $CadenaConexion
 $env:ASPNETCORE_ENVIRONMENT = "Production"
 $env:ASPNETCORE_URLS = "http://0.0.0.0:$Puerto"
 $env:SoloHttp = "true"
+if ($TelegramToken) { $env:Telegram__BotToken = $TelegramToken }
 
 # 3. Direcciones para compartir con los demás equipos
 $ips = Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue |
@@ -63,6 +67,8 @@ Write-Host "  En este equipo:     http://localhost:$Puerto"
 foreach ($ip in $ips) { Write-Host "  En la red local:    http://${ip}:$Puerto" }
 Write-Host "  Estado de la API:   http://localhost:$Puerto/api/salud"
 Write-Host "  Usuario de prueba:  valeria@pasanaku.bo / 123456"
+if ($env:Telegram__BotToken) { Write-Host "  Alertas Telegram:   activadas" -ForegroundColor Green }
+else { Write-Host "  Alertas Telegram:   desactivadas (usa -TelegramToken <token de @BotFather>)" -ForegroundColor DarkGray }
 Write-Host ""
 Write-Host "Si otro equipo no conecta, abre el puerto (PowerShell como administrador):" -ForegroundColor Yellow
 Write-Host "  New-NetFirewallRule -DisplayName 'Pasanaku $Puerto' -Direction Inbound -Protocol TCP -LocalPort $Puerto -Action Allow -Profile Private"

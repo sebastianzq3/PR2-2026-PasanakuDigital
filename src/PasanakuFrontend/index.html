@@ -3,215 +3,256 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pasanaku Digital | Ahorro Rotativo Bolivia</title>
+    <meta name="theme-color" content="#1d1a16">
+    <title>Pasanaku Digital | Ahorro rotativo en Bolivia</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- Cinta superior de identidad andina / aguayo -->
-    <div class="aguayo-bar"></div>
+    <!-- Iconos (un solo trazo, 24px) -->
+    <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <symbol id="i-clip" viewBox="0 0 24 24"><path d="M20.5 11.5 12 20a5.5 5.5 0 0 1-7.8-7.8l8.9-8.9a3.7 3.7 0 0 1 5.2 5.2l-8.9 8.9a1.8 1.8 0 0 1-2.6-2.6l8.2-8.2"/></symbol>
+        <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+        <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><circle cx="8.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.1" fill="currentColor"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+        <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></symbol>
+        <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/></symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+        <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></symbol>
+        <symbol id="i-out" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></symbol>
+        <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
+        <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+        <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5v8h14v-8M12 8.5v12M12 8.5S10.5 4 8 4.5 7 8.5 12 8.5zm0 0s1.5-4.5 4-4 1 4-4 4z"/></symbol>
+        <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2h.01"/></symbol>
+        <symbol id="i-logo" viewBox="0 0 48 48"><path d="M24 4 44 24 24 44 4 24z" fill="currentColor" stroke="none"/><path d="M24 13 35 24 24 35 13 24z" fill="none" stroke="var(--logo-hilo, #f4ead6)" stroke-width="2.4"/><path d="M24 19.5 28.5 24 24 28.5 19.5 24z" fill="var(--logo-centro, #d9a441)" stroke="none"/></symbol>
+    </svg>
 
     <!-- ========================================== -->
-    <!-- VISTA 1: PANTALLA DE LOGIN (JWT + ANTI-BOT)-->
+    <!-- VISTA 1: INICIO DE SESIÓN                  -->
     <!-- ========================================== -->
-    <section id="vistaLogin" class="login-wrapper">
-        <div class="card login-card">
-            <div class="brand-header-center">
-                <!-- Reemplaza este <svg> por <img src="logo.png" alt="Logo Pasanaku Digital" class="logo-img"> si deseas usar un PNG -->
-                <div class="logo-badge">
-                    <svg viewBox="0 0 48 48" width="42" height="42" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Pasanaku Digital">
-                        <rect width="48" height="48" rx="12" fill="url(#pasanakuGrad)"/>
-                        <path d="M24 9L37 24L24 39L11 24L24 9Z" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round"/>
-                        <circle cx="24" cy="24" r="5.5" fill="#FDE68A"/>
-                        <path d="M18 24H30" stroke="#065F46" stroke-width="2" stroke-linecap="round"/>
-                        <defs>
-                            <linearGradient id="pasanakuGrad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-                                <stop stop-color="#065F46"/>
-                                <stop offset="0.65" stop-color="#059669"/>
-                                <stop offset="1" stop-color="#D97706"/>
-                            </linearGradient>
-                        </defs>
-                    </svg>
+    <section id="vistaLogin" class="login">
+        <div class="login-arte" role="img" aria-label="El nevado Illimani sobre la ciudad de La Paz">
+            <div class="login-arte-contenido">
+                <div class="marca marca-clara">
+                    <svg class="marca-logo" aria-hidden="true"><use href="#i-logo"/></svg>
+                    <span>Pasanaku Digital</span>
                 </div>
-                <span class="badge-frecuencia">Ahorro Rotativo Digital</span>
-                <h1 class="login-title">Pasanaku Digital</h1>
-                <p class="subtitle">Inicia sesión para gestionar grupos, turnos y comprobantes</p>
+                <div>
+                    <p class="login-kicker">Ahorro rotativo · Bolivia</p>
+                    <h1 class="login-lema">El pasanaku de siempre, <em>con las cuentas claras.</em></h1>
+                    <ul class="login-puntos">
+                        <li><strong>Turnos sorteados</strong> y visibles para todo el grupo.</li>
+                        <li><strong>Comprobantes</strong> de cada cuota, en un solo lugar.</li>
+                        <li><strong>Avisos por Telegram</strong> cuando te toca pagar.</li>
+                    </ul>
+                </div>
             </div>
+            <div class="franja" aria-hidden="true"></div>
+        </div>
 
-            <div id="alertaLogin" class="alerta error oculto"></div>
-
-            <form id="formLogin" onsubmit="iniciarSesion(event)">
-                <div class="form-group">
-                    <label for="loginCorreo">Correo electrónico</label>
-                    <input type="email" id="loginCorreo" required placeholder="valeria@pasanaku.bo" value="valeria@pasanaku.bo">
+        <div class="login-panel">
+            <div class="login-form-wrap">
+                <div class="marca marca-movil">
+                    <svg class="marca-logo" aria-hidden="true"><use href="#i-logo"/></svg>
+                    <span>Pasanaku Digital</span>
                 </div>
-                <div class="form-group">
-                    <label for="loginPassword">Contraseña</label>
-                    <input type="password" id="loginPassword" required placeholder="••••••" value="123456">
-                </div>
-                <button type="submit" id="btnSubmitLogin" class="btn-pagar btn-large">Ingresar al Pasanaku</button>
-            </form>
+                <h2 class="login-titulo">Ingresa a tu pasanaku</h2>
+                <p class="login-sub">Gestiona grupos, turnos y comprobantes desde cualquier equipo.</p>
 
-            <div class="login-hint">
-                <small>Cuenta demo: <strong>valeria@pasanaku.bo</strong> | Clave: <strong>123456</strong></small>
+                <div id="alertaLogin" class="alerta error oculto" role="alert"></div>
+
+                <form id="formLogin" onsubmit="iniciarSesion(event)">
+                    <div class="campo">
+                        <label for="loginCorreo">Correo electrónico</label>
+                        <input type="email" id="loginCorreo" required autocomplete="username" placeholder="tu@correo.bo" value="valeria@pasanaku.bo">
+                    </div>
+                    <div class="campo">
+                        <label for="loginPassword">Contraseña</label>
+                        <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="••••••" value="123456">
+                    </div>
+                    <button type="submit" id="btnSubmitLogin" class="btn btn-primario btn-bloque">Ingresar</button>
+                </form>
+
+                <p class="login-demo">Cuenta de prueba: <strong>valeria@pasanaku.bo</strong> · clave <strong>123456</strong></p>
             </div>
+            <p class="login-credito">Foto: Illimani, dominio público (CC0) · Textiles: The Met, Open Access</p>
         </div>
     </section>
 
     <!-- ========================================== -->
-    <!-- VISTA 2: DASHBOARD PRINCIPAL               -->
+    <!-- VISTA 2: PANEL PRINCIPAL                   -->
     <!-- ========================================== -->
     <div id="vistaDashboard" class="oculto">
-        <nav class="top-nav">
-            <div class="container nav-flex">
-                <div class="nav-brand">
-                    <!-- Reemplaza este <svg> por <img src="logo.png" alt="Logo" class="logo-img-sm"> si usas un PNG -->
-                    <svg viewBox="0 0 48 48" width="32" height="32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <rect width="48" height="48" rx="10" fill="url(#navGrad)"/>
-                        <path d="M24 10L36 24L24 38L12 24L24 10Z" stroke="#FFFFFF" stroke-width="2.8" stroke-linejoin="round"/>
-                        <circle cx="24" cy="24" r="5" fill="#FDE68A"/>
-                        <defs>
-                            <linearGradient id="navGrad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-                                <stop stop-color="#059669"/>
-                                <stop offset="1" stop-color="#D97706"/>
-                            </linearGradient>
-                        </defs>
-                    </svg>
-                    <div class="brand-text">
-                        <span class="brand-name">Pasanaku Digital</span>
-                        <span class="user-session">Sesión: <strong id="nombreUsuarioActivo">Usuario</strong></span>
-                    </div>
+        <nav class="barra">
+            <div class="contenedor barra-flex">
+                <div class="marca marca-clara">
+                    <svg class="marca-logo" aria-hidden="true"><use href="#i-logo"/></svg>
+                    <span class="marca-texto">
+                        <span>Pasanaku Digital</span>
+                        <small>Hola, <strong id="nombreUsuarioActivo">Usuario</strong></small>
+                    </span>
                 </div>
 
-                <div class="nav-actions">
-                    <select id="selectorGrupo" class="select-grupo" onchange="cambiarGrupoSeleccionado()"></select>
-                    <button class="btn-outline" onclick="abrirModalUsuario()">+ Participante</button>
-                    <button class="btn-aguayo-sm" onclick="abrirModalGrupo()">+ Crear Pasanaku</button>
-                    <button class="btn-outline" onclick="abrirModalPerfil()">Mi Perfil</button>
-                    <button class="btn-logout" onclick="cerrarSesion()">Salir</button>
+                <div class="barra-acciones">
+                    <label class="selector-wrap" for="selectorGrupo">
+                        <span class="sr-only">Pasanaku activo</span>
+                        <select id="selectorGrupo" class="select-grupo" onchange="cambiarGrupoSeleccionado()"></select>
+                    </label>
+                    <button class="btn btn-barra" onclick="abrirModalGrupo()"><svg class="ico"><use href="#i-plus"/></svg>Crear pasanaku</button>
+                    <button class="btn btn-barra-sutil" onclick="abrirModalUsuario()" title="Nuevo participante" aria-label="Nuevo participante"><svg class="ico"><use href="#i-plus"/></svg><span class="btn-etq">Participante</span></button>
+                    <button class="btn btn-barra-sutil" onclick="abrirModalPerfil()" title="Mi perfil" aria-label="Mi perfil"><svg class="ico"><use href="#i-user"/></svg><span class="btn-etq">Mi perfil</span></button>
+                    <button class="btn btn-barra-sutil btn-icono" onclick="cerrarSesion()" title="Cerrar sesión" aria-label="Cerrar sesión"><svg class="ico"><use href="#i-out"/></svg></button>
                 </div>
             </div>
         </nav>
+        <div class="franja franja-fina" aria-hidden="true"></div>
 
-        <header class="main-header">
-            <div class="container header-flex">
+        <header class="cabecera">
+            <div class="contenedor cabecera-flex">
                 <div>
-                    <span class="badge-frecuencia" id="frecuenciaGrupo">Cargando...</span>
-                    <h1 id="nombreGrupo">Pasanaku Digital</h1>
-                    <p class="subtitle">Inicio del ciclo: <span id="fechaInicio">--/--/----</span> · Organizador: <span id="nombreOrganizador">--</span></p>
-                </div>
-                <div class="estado-wrapper">
-                    <span class="estado-pill" id="estadoGrupo">Activo</span>
-                    <div id="accionesOrganizador" class="acciones-organizador oculto">
-                        <button class="btn-outline" onclick="abrirModalEditarGrupo()">Editar Pasanaku</button>
-                        <button class="btn-peligro" onclick="cancelarGrupoActivo()">Cancelar Pasanaku</button>
+                    <div class="cabecera-etiquetas">
+                        <span class="etiqueta" id="frecuenciaGrupo">Cargando…</span>
+                        <span class="estado-pill" id="estadoGrupo">Activo</span>
                     </div>
+                    <h1 id="nombreGrupo" class="cabecera-titulo">Pasanaku Digital</h1>
+                    <p class="cabecera-meta">Empezó el <strong id="fechaInicio">--/--/----</strong> · Organiza <strong id="nombreOrganizador">--</strong></p>
+                </div>
+                <div id="accionesOrganizador" class="acciones-organizador oculto">
+                    <button class="btn btn-secundario" onclick="abrirModalEditarGrupo()">Editar</button>
+                    <button class="btn btn-peligro-suave" onclick="cancelarGrupoActivo()">Cancelar pasanaku</button>
                 </div>
             </div>
         </header>
 
-        <main class="container">
-            <div id="alertaMensaje" class="alerta oculto"></div>
+        <main class="contenedor principal">
+            <div id="alertaMensaje" class="alerta oculto" role="status" aria-live="polite"></div>
 
-            <section id="estadoSinGrupos" class="card estado-vacio oculto">
-                <h3>Aún no participas en ningún Pasanaku</h3>
-                <p>Crea uno nuevo con el botón <strong>+ Crear Pasanaku</strong> o pide al organizador de un grupo que te agregue.</p>
+            <section id="estadoSinGrupos" class="vacio oculto">
+                <div class="vacio-textil" aria-hidden="true"></div>
+                <div class="vacio-texto">
+                    <h2>Todavía no participas en ningún pasanaku</h2>
+                    <p>Crea uno con <strong>Crear pasanaku</strong>, sortea los turnos y comparte el enlace con tu grupo. Si ya tienes uno, pide al organizador que te agregue.</p>
+                    <button class="btn btn-primario" onclick="abrirModalGrupo()"><svg class="ico"><use href="#i-plus"/></svg>Crear mi primer pasanaku</button>
+                </div>
             </section>
 
             <div id="contenidoGrupo">
-            <!-- Indicadores Financieros -->
-            <section class="metrics-row">
-                <article class="card metric-card">
-                    <span class="metric-label">Turno / Ciclo Actual</span>
-                    <strong class="metric-value" id="cicloActual">#0 de 0</strong>
-                    <span class="metric-note">Rotación en curso</span>
-                </article>
+                <!-- Aviso personal: tu cuota de este turno -->
+                <div id="miCuotaAviso" class="mi-cuota oculto"></div>
 
-                <article class="card metric-card">
-                    <span class="metric-label">Cuota por Participante</span>
-                    <strong class="metric-value" id="montoCuota">Bs. 0.00</strong>
-                    <span class="metric-note">Aporte individual fijo</span>
-                </article>
+                <!-- Turno actual -->
+                <section class="turno" id="receptorCard">
+                    <div class="turno-principal">
+                        <p class="turno-kicker"><span id="cicloActual">Turno #0 de 0</span> · Recibe el pozo</p>
+                        <h2 id="nombreReceptor" class="turno-receptor">Cargando…</h2>
+                        <p id="detalleReceptor" class="turno-detalle">--</p>
 
-                <article class="card metric-card highlight-emerald">
-                    <span class="metric-label">Pozo Total a Entregar</span>
-                    <strong class="metric-value" id="pozoTotal">Bs. 0.00</strong>
-                    <span class="metric-note" id="progresoRecaudacion">Recaudado: Bs. 0.00</span>
-                </article>
-            </section>
+                        <div class="turno-progreso">
+                            <div class="turno-progreso-cifras">
+                                <span id="progresoRecaudacion">Recaudado: Bs 0,00</span>
+                                <span id="contadorPagos" class="contador-pagos">0/0 pagaron</span>
+                            </div>
+                            <div class="barra-progreso" role="presentation">
+                                <div class="barra-progreso-relleno" id="barraProgreso"></div>
+                            </div>
+                        </div>
 
-            <!-- Receptor del Turno Actual -->
-            <section class="card receptor-banner" id="receptorCard">
-                <div class="receptor-info">
-                    <span class="tag-turno">RECEPTOR DEL POZO EN ESTE TURNO</span>
-                    <h2 id="nombreReceptor">Cargando receptor...</h2>
-                    <p id="detalleReceptor">Teléfono: -- | Turno #--</p>
-                    <div class="barra-progreso-contenedor">
-                        <div class="barra-progreso-relleno" id="barraProgreso"></div>
+                        <div class="turno-acciones">
+                            <button id="btnAvanzarTurno" class="btn btn-primario" onclick="entregarPozoYAvanzar()">
+                                <svg class="ico"><use href="#i-gift"/></svg>Entregar pozo y cerrar turno
+                            </button>
+                            <button id="btnRecordarTelegram" class="btn btn-secundario oculto" onclick="enviarRecordatoriosTelegram()">
+                                <svg class="ico"><use href="#i-send"/></svg>Recordar por Telegram
+                            </button>
+                        </div>
                     </div>
-                </div>
-                <div class="receptor-acciones">
-                    <button id="btnAvanzarTurno" class="btn-aguayo" onclick="entregarPozoYAvanzar()">
-                        Entregar Pozo y Cerrar Turno
-                    </button>
-                </div>
-            </section>
 
-            <!-- Tarjetas de Participantes -->
-            <section class="miembros-section">
-                <div class="section-header">
-                    <h3>Estado de Aportes y Comprobantes del Turno</h3>
-                    <div class="section-header-acciones">
-                        <button class="btn-outline" onclick="abrirModalHistorial()">Historial de pagos</button>
-                        <span id="contadorPagos" class="contador-pagos">0/0 Pagados</span>
+                    <dl class="turno-cifras">
+                        <div class="cifra cifra-destacada">
+                            <dt>Pozo del turno</dt>
+                            <dd id="pozoTotal">Bs 0,00</dd>
+                        </div>
+                        <div class="cifra">
+                            <dt>Cuota por persona</dt>
+                            <dd id="montoCuota">Bs 0,00</dd>
+                        </div>
+                        <div class="cifra">
+                            <dt>Fecha límite de pago</dt>
+                            <dd id="fechaLimite">--</dd>
+                        </div>
+                    </dl>
+                </section>
+
+                <!-- Orden de cobro -->
+                <section class="rueda">
+                    <div class="seccion-cabeza">
+                        <h3>Orden de cobro</h3>
+                        <p class="seccion-nota">Cada turno, una persona recibe el pozo completo.</p>
                     </div>
-                </div>
+                    <ol id="lineaTurnos" class="linea-turnos"></ol>
+                </section>
 
-                <div id="listaMiembros" class="miembros-grid"></div>
-            </section>
+                <!-- Participantes -->
+                <section class="miembros">
+                    <div class="seccion-cabeza">
+                        <h3>Aportes de este turno</h3>
+                        <button class="btn btn-secundario btn-chico" onclick="abrirModalHistorial()"><svg class="ico"><use href="#i-list"/></svg>Historial de pagos</button>
+                    </div>
+                    <div id="listaMiembros" class="miembros-grid"></div>
+                </section>
             </div>
         </main>
+
+        <footer class="pie">
+            <div class="franja" aria-hidden="true"></div>
+            <div class="contenedor pie-flex">
+                <p><strong>Pasanaku Digital</strong> — ahorro y crédito rotativo</p>
+                <p class="pie-creditos">Desarrollado por Sebastián Zubieta Quiroga · Kristofer Lara Solares · Fabiana Darlene Zurita Delgado</p>
+            </div>
+        </footer>
     </div>
 
     <!-- ========================================== -->
-    <!-- MODAL 1: REGISTRAR NUEVO PARTICIPANTE      -->
+    <!-- MODAL 1: NUEVO PARTICIPANTE                -->
     <!-- ========================================== -->
-    <div id="modalUsuario" class="modal-backdrop oculto">
-        <div class="card modal-card">
-            <div class="modal-header">
-                <h3>Registrar Nuevo Participante</h3>
-                <button class="btn-close" onclick="cerrarModales()">&times;</button>
+    <div id="modalUsuario" class="modal-fondo oculto">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tituloModalUsuario">
+            <div class="modal-cabeza">
+                <h3 id="tituloModalUsuario">Nuevo participante</h3>
+                <button class="btn-cerrar" onclick="cerrarModales()" aria-label="Cerrar"><svg class="ico"><use href="#i-close"/></svg></button>
             </div>
+            <p class="modal-intro">Crea la cuenta de alguien que se unirá a un pasanaku. Podrá entrar con su correo y esta contraseña.</p>
             <form id="formNuevoUsuario" onsubmit="guardarNuevoUsuario(event)">
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Nombre</label>
-                        <input type="text" id="usuNombre" required placeholder="Ej. Mariana">
+                <div class="fila">
+                    <div class="campo">
+                        <label for="usuNombre">Nombre</label>
+                        <input type="text" id="usuNombre" required placeholder="Mariana">
                     </div>
-                    <div class="form-group">
-                        <label>Apellido</label>
-                        <input type="text" id="usuApellido" required placeholder="Ej. Soliz">
+                    <div class="campo">
+                        <label for="usuApellido">Apellido</label>
+                        <input type="text" id="usuApellido" required placeholder="Soliz">
                     </div>
                 </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Teléfono / Celular</label>
-                        <input type="text" id="usuTelefono" required placeholder="Ej. 70755443">
+                <div class="fila">
+                    <div class="campo">
+                        <label for="usuTelefono">Celular</label>
+                        <input type="text" id="usuTelefono" required placeholder="70755443" inputmode="tel">
                     </div>
-                    <div class="form-group">
-                        <label>Correo Electrónico</label>
+                    <div class="campo">
+                        <label for="usuCorreo">Correo electrónico</label>
                         <input type="email" id="usuCorreo" required placeholder="mariana@correo.bo">
                     </div>
                 </div>
-                <div class="form-group">
-                    <label>Contraseña de acceso</label>
+                <div class="campo">
+                    <label for="usuPassword">Contraseña inicial</label>
                     <input type="password" id="usuPassword" required value="123456">
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn-cancel" onclick="cerrarModales()">Cancelar</button>
-                    <button type="submit" class="btn-pagar">Guardar Participante</button>
+                <div class="modal-pie">
+                    <button type="button" class="btn btn-texto" onclick="cerrarModales()">Cancelar</button>
+                    <button type="submit" class="btn btn-primario">Guardar participante</button>
                 </div>
             </form>
         </div>
@@ -220,61 +261,66 @@
     <!-- ========================================== -->
     <!-- MODAL 2: CREAR PASANAKU Y SORTEAR TURNOS   -->
     <!-- ========================================== -->
-    <div id="modalGrupo" class="modal-backdrop oculto">
-        <div class="card modal-card modal-large">
-            <div class="modal-header">
-                <h3>Crear Nuevo Grupo de Pasanaku</h3>
-                <button class="btn-close" onclick="cerrarModales()">&times;</button>
+    <div id="modalGrupo" class="modal-fondo oculto">
+        <div class="modal modal-ancho" role="dialog" aria-modal="true" aria-labelledby="tituloModalGrupo">
+            <div class="modal-cabeza">
+                <h3 id="tituloModalGrupo">Crear pasanaku</h3>
+                <button class="btn-cerrar" onclick="cerrarModales()" aria-label="Cerrar"><svg class="ico"><use href="#i-close"/></svg></button>
             </div>
             <form id="formNuevoGrupo" onsubmit="guardarNuevoGrupo(event)">
-                <div class="form-group">
-                    <label>Nombre del Pasanaku</label>
-                    <input type="text" id="grpNombre" required placeholder="Ej. Pasanaku Familiar Navideño">
+                <div class="campo">
+                    <label for="grpNombre">Nombre del pasanaku</label>
+                    <input type="text" id="grpNombre" required placeholder="Pasanaku familiar de fin de año">
                 </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Monto de Cuota (Bs.)</label>
-                        <input type="number" id="grpMonto" step="0.01" min="10" required placeholder="Ej. 200">
+                <div class="fila fila-3">
+                    <div class="campo">
+                        <label for="grpMonto">Cuota (Bs)</label>
+                        <input type="number" id="grpMonto" step="0.01" min="10" required placeholder="200">
                     </div>
-                    <div class="form-group">
-                        <label>Frecuencia</label>
+                    <div class="campo">
+                        <label for="grpFrecuencia">Frecuencia</label>
                         <select id="grpFrecuencia" required>
                             <option value="Semanal">Semanal</option>
                             <option value="Quincenal">Quincenal</option>
                             <option value="Mensual">Mensual</option>
                         </select>
                     </div>
-                    <div class="form-group">
-                        <label>Fecha de Inicio</label>
+                    <div class="campo">
+                        <label for="grpFecha">Primer pago</label>
                         <input type="date" id="grpFecha" required>
                     </div>
                 </div>
 
-                <hr class="divider">
-
-                <div class="turnos-builder">
-                    <div>
-                        <label>1. Selecciona participantes para agregar al grupo:</label>
-                        <div class="add-member-bar">
-                            <select id="selectUsuarioDisponible"></select>
-                            <button type="button" class="btn-outline" onclick="agregarParticipanteATurno()">+ Agregar</button>
+                <div class="pasos">
+                    <div class="paso">
+                        <span class="paso-num">1</span>
+                        <div class="paso-cuerpo">
+                            <label for="selectUsuarioDisponible">Agrega a los participantes</label>
+                            <div class="agregar-barra">
+                                <select id="selectUsuarioDisponible"></select>
+                                <button type="button" class="btn btn-secundario" onclick="agregarParticipanteATurno()"><svg class="ico"><use href="#i-plus"/></svg>Agregar</button>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="turnos-header-row">
-                        <label>2. Orden de Turnos de Cobro (Turno #1, #2, #3...):</label>
-                        <button type="button" id="btnSortearTurnos" class="btn-sorteo" onclick="sortearTurnosAleatoriamente()" disabled>
-                            🎲 Sortear Turnos Aleatoriamente
-                        </button>
+                    <div class="paso">
+                        <span class="paso-num">2</span>
+                        <div class="paso-cuerpo">
+                            <div class="paso-titulo-fila">
+                                <span class="paso-titulo">Orden de cobro</span>
+                                <button type="button" id="btnSortearTurnos" class="btn btn-sorteo" onclick="sortearTurnosAleatoriamente()" disabled>
+                                    <svg class="ico"><use href="#i-dice"/></svg>Sortear turnos
+                                </button>
+                            </div>
+                            <p id="estadoSorteo" class="sorteo-estado oculto"></p>
+                            <ul id="listaTurnosAsignados" class="turnos-lista"></ul>
+                        </div>
                     </div>
-
-                    <p id="estadoSorteo" class="sorteo-status oculto"></p>
-                    <ul id="listaTurnosAsignados" class="turnos-list"></ul>
                 </div>
 
-                <div class="modal-footer">
-                    <button type="button" class="btn-cancel" onclick="cerrarModales()">Cancelar</button>
-                    <button type="submit" id="btnGuardarGrupo" class="btn-aguayo">Crear Pasanaku Oficial</button>
+                <div class="modal-pie">
+                    <button type="button" class="btn btn-texto" onclick="cerrarModales()">Cancelar</button>
+                    <button type="submit" id="btnGuardarGrupo" class="btn btn-primario">Crear pasanaku</button>
                 </div>
             </form>
         </div>
@@ -283,133 +329,152 @@
     <!-- ========================================== -->
     <!-- MODAL 3: REGISTRAR PAGO CON COMPROBANTE    -->
     <!-- ========================================== -->
-    <div id="modalPago" class="modal-backdrop oculto">
-        <div class="card modal-card">
-            <div class="modal-header">
-                <h3>Registrar Pago y Comprobante</h3>
-                <button class="btn-close" onclick="cerrarModales()">&times;</button>
+    <div id="modalPago" class="modal-fondo oculto">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tituloModalPago">
+            <div class="modal-cabeza">
+                <h3 id="tituloModalPago">Registrar pago</h3>
+                <button class="btn-cerrar" onclick="cerrarModales()" aria-label="Cerrar"><svg class="ico"><use href="#i-close"/></svg></button>
             </div>
-            <p class="subtitle" id="pagoInfoParticipante">Participante: -- | Cuota: Bs. 0.00</p>
+            <p class="modal-intro" id="pagoInfoParticipante">Participante: -- · Cuota: Bs 0,00</p>
 
             <form id="formRegistrarPago" onsubmit="confirmarPagoConComprobante(event)">
                 <input type="hidden" id="pagoIdUsuario">
 
-                <div class="form-group">
-                    <label for="pagoArchivoComprobante">Adjuntar Comprobante (JPG, PNG o PDF - Máx. 5 MB)</label>
+                <label class="subida" for="pagoArchivoComprobante">
+                    <svg class="ico ico-grande"><use href="#i-clip"/></svg>
+                    <span class="subida-titulo">Adjunta el comprobante</span>
+                    <span class="subida-nota">JPG, PNG o PDF · hasta 5 MB</span>
                     <input type="file" id="pagoArchivoComprobante" accept=".jpg,.jpeg,.png,.pdf" required onchange="previsualizarComprobante(event)">
+                </label>
+
+                <div id="previewComprobanteBox" class="vista-previa oculto">
+                    <img id="previewImagen" class="vista-previa-img oculto" alt="Vista previa del comprobante">
+                    <div id="previewPdfBadge" class="vista-previa-pdf oculto">PDF listo para subir</div>
                 </div>
 
-                <div id="previewComprobanteBox" class="preview-box oculto">
-                    <img id="previewImagen" class="preview-img oculto" alt="Vista previa del comprobante">
-                    <div id="previewPdfBadge" class="preview-pdf oculto">📄 Archivo PDF seleccionado listo para subir</div>
-                </div>
-
-                <div class="modal-footer">
-                    <button type="button" class="btn-cancel" onclick="cerrarModales()">Cancelar</button>
-                    <button type="submit" id="btnConfirmarPago" class="btn-pagar">Confirmar Pago</button>
+                <div class="modal-pie">
+                    <button type="button" class="btn btn-texto" onclick="cerrarModales()">Cancelar</button>
+                    <button type="submit" id="btnConfirmarPago" class="btn btn-primario">Confirmar pago</button>
                 </div>
             </form>
         </div>
     </div>
 
     <!-- ========================================== -->
-    <!-- MODAL 4: VISUALIZADOR DE COMPROBANTE       -->
+    <!-- MODAL 4: VER COMPROBANTE                   -->
     <!-- ========================================== -->
-    <div id="modalVerComprobante" class="modal-backdrop oculto">
-        <div class="card modal-card modal-large">
-            <div class="modal-header">
-                <h3 id="tituloVerComprobante">Comprobante de Pago</h3>
-                <button class="btn-close" onclick="cerrarModales()">&times;</button>
+    <div id="modalVerComprobante" class="modal-fondo oculto">
+        <div class="modal modal-ancho" role="dialog" aria-modal="true" aria-labelledby="tituloVerComprobante">
+            <div class="modal-cabeza">
+                <h3 id="tituloVerComprobante">Comprobante de pago</h3>
+                <button class="btn-cerrar" onclick="cerrarModales()" aria-label="Cerrar"><svg class="ico"><use href="#i-close"/></svg></button>
             </div>
-            <div id="contenedorComprobanteVisual" class="visor-comprobante"></div>
-            <div class="modal-footer">
-                <a id="linkDescargarComprobante" href="#" target="_blank" rel="noopener noreferrer" class="btn-outline" style="text-decoration:none;">
-                    Abrir en pestaña nueva
-                </a>
-                <button type="button" class="btn-cancel" onclick="cerrarModales()">Cerrar</button>
+            <div id="contenedorComprobanteVisual" class="visor"></div>
+            <div class="modal-pie">
+                <a id="linkDescargarComprobante" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secundario">Abrir en otra pestaña</a>
+                <button type="button" class="btn btn-texto" onclick="cerrarModales()">Cerrar</button>
             </div>
         </div>
     </div>
 
     <!-- ========================================== -->
-    <!-- MODAL 5: MI PERFIL (editar / contraseña / baja) -->
+    <!-- MODAL 5: MI PERFIL                         -->
     <!-- ========================================== -->
-    <div id="modalPerfil" class="modal-backdrop oculto">
-        <div class="card modal-card">
-            <div class="modal-header">
-                <h3>Mi Perfil</h3>
-                <button class="btn-close" onclick="cerrarModales()">&times;</button>
+    <div id="modalPerfil" class="modal-fondo oculto">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tituloModalPerfil">
+            <div class="modal-cabeza">
+                <h3 id="tituloModalPerfil">Mi perfil</h3>
+                <button class="btn-cerrar" onclick="cerrarModales()" aria-label="Cerrar"><svg class="ico"><use href="#i-close"/></svg></button>
             </div>
-            <p class="subtitle" id="perfilInfo">Correo: -- | Registrado: --</p>
+            <p class="modal-intro" id="perfilInfo">Correo: -- · Registrado: --</p>
+
+            <!-- Alertas por Telegram -->
+            <section class="telegram" id="telegramBloque">
+                <div class="telegram-cabeza">
+                    <svg class="ico telegram-ico"><use href="#i-send"/></svg>
+                    <div>
+                        <h4>Avisos por Telegram</h4>
+                        <p id="telegramEstado" class="telegram-estado">Consultando…</p>
+                    </div>
+                </div>
+                <div id="telegramEnlaceBox" class="telegram-enlace oculto">
+                    <p>Abre el enlace y pulsa <strong>Iniciar</strong> en Telegram. Vence en 15 minutos.</p>
+                    <a id="telegramEnlace" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-telegram">Abrir Telegram</a>
+                    <p class="telegram-codigo">¿Sin enlace? Envía al bot: <code id="telegramCodigo">/start ——</code></p>
+                </div>
+                <div class="telegram-acciones">
+                    <button type="button" id="btnTelegramConectar" class="btn btn-telegram oculto" onclick="vincularTelegram()">Conectar Telegram</button>
+                    <button type="button" id="btnTelegramComprobar" class="btn btn-secundario btn-chico oculto" onclick="cargarEstadoTelegram()">Ya lo conecté</button>
+                    <button type="button" id="btnTelegramDesconectar" class="btn btn-texto btn-chico oculto" onclick="desvincularTelegram()">Desconectar</button>
+                </div>
+            </section>
 
             <form id="formPerfil" onsubmit="guardarPerfil(event)">
-                <div class="form-row">
-                    <div class="form-group">
+                <h4 class="bloque-titulo">Datos personales</h4>
+                <div class="fila">
+                    <div class="campo">
                         <label for="perfilNombre">Nombre</label>
                         <input type="text" id="perfilNombre" required maxlength="50">
                     </div>
-                    <div class="form-group">
+                    <div class="campo">
                         <label for="perfilApellido">Apellido</label>
                         <input type="text" id="perfilApellido" required maxlength="50">
                     </div>
                 </div>
-                <div class="form-group">
-                    <label for="perfilTelefono">Teléfono / Celular</label>
-                    <input type="text" id="perfilTelefono" required maxlength="20">
+                <div class="campo">
+                    <label for="perfilTelefono">Celular</label>
+                    <input type="text" id="perfilTelefono" required maxlength="20" inputmode="tel">
                 </div>
-                <div class="modal-footer">
-                    <button type="submit" class="btn-pagar">Guardar cambios</button>
+                <div class="modal-pie modal-pie-izq">
+                    <button type="submit" class="btn btn-primario">Guardar cambios</button>
                 </div>
             </form>
 
-            <hr class="divider">
-
             <form id="formPassword" onsubmit="cambiarPassword(event)">
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="pwdActual">Contraseña actual</label>
+                <h4 class="bloque-titulo">Contraseña</h4>
+                <div class="fila">
+                    <div class="campo">
+                        <label for="pwdActual">Actual</label>
                         <input type="password" id="pwdActual" required autocomplete="current-password">
                     </div>
-                    <div class="form-group">
-                        <label for="pwdNueva">Nueva contraseña (mín. 6)</label>
+                    <div class="campo">
+                        <label for="pwdNueva">Nueva (mín. 6)</label>
                         <input type="password" id="pwdNueva" required minlength="6" maxlength="72" autocomplete="new-password">
                     </div>
                 </div>
-                <div class="modal-footer">
-                    <button type="submit" class="btn-outline">Cambiar contraseña</button>
+                <div class="modal-pie modal-pie-izq">
+                    <button type="submit" class="btn btn-secundario">Cambiar contraseña</button>
                 </div>
             </form>
 
-            <hr class="divider">
-
             <div class="zona-peligro">
-                <p>Dar de baja tu cuenta la desactiva (tu historial de pagos se conserva). No es posible si participas en un Pasanaku activo.</p>
-                <button type="button" class="btn-peligro" onclick="darDeBajaCuenta()">Dar de baja mi cuenta</button>
+                <p><strong>Dar de baja la cuenta</strong> la desactiva; tu historial de pagos se conserva. No es posible mientras participes en un pasanaku activo.</p>
+                <button type="button" class="btn btn-peligro-suave btn-chico" onclick="darDeBajaCuenta()">Dar de baja</button>
             </div>
         </div>
     </div>
 
     <!-- ========================================== -->
-    <!-- MODAL 6: EDITAR PASANAKU (solo organizador) -->
+    <!-- MODAL 6: EDITAR PASANAKU                   -->
     <!-- ========================================== -->
-    <div id="modalEditarGrupo" class="modal-backdrop oculto">
-        <div class="card modal-card">
-            <div class="modal-header">
-                <h3>Editar Pasanaku</h3>
-                <button class="btn-close" onclick="cerrarModales()">&times;</button>
+    <div id="modalEditarGrupo" class="modal-fondo oculto">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tituloModalEditar">
+            <div class="modal-cabeza">
+                <h3 id="tituloModalEditar">Editar pasanaku</h3>
+                <button class="btn-cerrar" onclick="cerrarModales()" aria-label="Cerrar"><svg class="ico"><use href="#i-close"/></svg></button>
             </div>
-            <p class="subtitle" id="editarGrupoAviso"></p>
+            <p class="modal-intro" id="editarGrupoAviso"></p>
             <form id="formEditarGrupo" onsubmit="guardarEdicionGrupo(event)">
-                <div class="form-group">
-                    <label for="edtNombre">Nombre del Pasanaku</label>
+                <div class="campo">
+                    <label for="edtNombre">Nombre del pasanaku</label>
                     <input type="text" id="edtNombre" required maxlength="100">
                 </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="edtMonto">Monto de Cuota (Bs.)</label>
+                <div class="fila fila-3">
+                    <div class="campo">
+                        <label for="edtMonto">Cuota (Bs)</label>
                         <input type="number" id="edtMonto" step="0.01" min="0.01" required>
                     </div>
-                    <div class="form-group">
+                    <div class="campo">
                         <label for="edtFrecuencia">Frecuencia</label>
                         <select id="edtFrecuencia" required>
                             <option value="Semanal">Semanal</option>
@@ -417,61 +482,49 @@
                             <option value="Mensual">Mensual</option>
                         </select>
                     </div>
-                    <div class="form-group">
-                        <label for="edtFecha">Fecha de Inicio</label>
+                    <div class="campo">
+                        <label for="edtFecha">Primer pago</label>
                         <input type="date" id="edtFecha" required>
                     </div>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn-cancel" onclick="cerrarModales()">Cancelar</button>
-                    <button type="submit" class="btn-pagar">Guardar cambios</button>
+                <div class="modal-pie">
+                    <button type="button" class="btn btn-texto" onclick="cerrarModales()">Cancelar</button>
+                    <button type="submit" class="btn btn-primario">Guardar cambios</button>
                 </div>
             </form>
         </div>
     </div>
 
     <!-- ========================================== -->
-    <!-- MODAL 7: HISTORIAL DE PAGOS Y ANULACIONES  -->
+    <!-- MODAL 7: HISTORIAL DE PAGOS                -->
     <!-- ========================================== -->
-    <div id="modalHistorial" class="modal-backdrop oculto">
-        <div class="card modal-card modal-large">
-            <div class="modal-header">
-                <h3>Historial de pagos</h3>
-                <button class="btn-close" onclick="cerrarModales()">&times;</button>
+    <div id="modalHistorial" class="modal-fondo oculto">
+        <div class="modal modal-ancho" role="dialog" aria-modal="true" aria-labelledby="tituloModalHistorial">
+            <div class="modal-cabeza">
+                <h3 id="tituloModalHistorial">Historial de pagos</h3>
+                <button class="btn-cerrar" onclick="cerrarModales()" aria-label="Cerrar"><svg class="ico"><use href="#i-close"/></svg></button>
             </div>
             <div class="tabla-scroll">
-                <table class="tabla-historial">
+                <table class="tabla">
                     <thead>
                         <tr>
                             <th>Turno</th>
                             <th>Participante</th>
-                            <th>Monto</th>
+                            <th class="num">Monto</th>
                             <th>Fecha</th>
-                            <th>Registrado por</th>
+                            <th>Registró</th>
                             <th>Estado</th>
-                            <th></th>
+                            <th><span class="sr-only">Acciones</span></th>
                         </tr>
                     </thead>
                     <tbody id="cuerpoHistorial"></tbody>
                 </table>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn-cancel" onclick="cerrarModales()">Cerrar</button>
+            <div class="modal-pie">
+                <button type="button" class="btn btn-texto" onclick="cerrarModales()">Cerrar</button>
             </div>
         </div>
     </div>
-
-    <!-- ========================================== -->
-    <!-- FOOTER CON CRÉDITOS DEL EQUIPO             -->
-    <!-- ========================================== -->
-    <footer class="site-footer">
-        <div class="container footer-content">
-            <p class="footer-brand"><strong>Pasanaku Digital</strong> — Sistema de Ahorro y Crédito Rotativo</p>
-            <p class="footer-credits">
-                Desarrollado por: <span>Sebastián Zubieta Quiroga</span> · <span>Kristofer Lara Solares</span> · <span>Fabiana Darlene Zurita Delgado</span>
-            </p>
-        </div>
-    </footer>
 
     <script src="config.js"></script>
     <script src="app.js"></script>
