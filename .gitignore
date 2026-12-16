@@ -19,3 +19,7 @@ appsettings.Local.json
 Thumbs.db
 .DS_Store
 .vscode/
+
+# Paquete para hosting (contiene cadena de conexión y clave JWT)
+publish_hosting/
+PasanakuDigital_hosting.zip
